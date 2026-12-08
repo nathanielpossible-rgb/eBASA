@@ -5646,7 +5646,7 @@ refresh();
 /* ===== e-BASA v3.3: 1-year evaluation, lifetime key, evaluation report. Never locks the app. ===== */
 (function(){
 'use strict';
-var PUBHEX=/*EBL_PUB*/'cdef9ef15789fafb059ad75827c6676594f89ba0f72019cb64e3b7458f3c24b5'/*END_EBL_PUB*/;
+var PUBHEX=/*EBL_PUB*/'67db3f5bef3f5e4f6d75e6ecf7a343a34ed972976bcf53c2dd1bddf71c8d58b0'/*END_EBL_PUB*/;
 var CONTACT=/*EBL_CONTACT*/'Messenger: Don Winrad • Email: darwin.don@deped.gov.ph'/*END_EBL_CONTACT*/;
 var ENDPOINT=/*EBL_ENDPOINT*/'https://script.google.com/macros/s/AKfycbyKS6-vzeZoHsy6pQwc3vPSi13Uko75iriVuXDdJ3OsX5029G2Jvpx7SzFUUo2CR-zmMQ/exec'/*END_EBL_ENDPOINT*/;
 var TOKEN=/*EBL_TOKEN*/'Ph_809238'/*END_EBL_TOKEN*/;
@@ -5688,12 +5688,21 @@ function ed25519Verify(sig,msg,pub){try{if(sig.length!==64||pub.length!==32)retu
  var l=smul(S,BP),r=padd(R,smul(h,A));return md(l[0]*r[2]-r[0]*l[2],P)===0n&&md(l[1]*r[2]-r[1]*l[2],P)===0n}catch(e){return false}}
 function hex2b(h){var o=new Uint8Array(h.length/2);for(var i=0;i<o.length;i++)o[i]=parseInt(h.substr(i*2,2),16);return o}
 function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s),o=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);return o}
+/* ---------- device code: a key can be locked to one computer ---------- */
+var DEV='';
+var HWRE=/^([0-9A-F]{4}-){4}[0-9A-F]{4}$/;
+function devInit(cb){var done=false,fin=function(){if(done)return;done=true;cb()};
+ try{if(window.uresApp&&window.uresApp.hwid){window.uresApp.hwid().then(function(h){h=String(h||'').toUpperCase();if(HWRE.test(h))DEV=h;fin()},fin);setTimeout(fin,3000);return}}catch(e){}
+ var d=String(LS('ebasaDeviceV1','')||'').toUpperCase();
+ if(!HWRE.test(d)){var b=crypto.getRandomValues(new Uint8Array(10)),h='';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);d=h.toUpperCase().match(/.{4}/g).join('-');SV('ebasaDeviceV1',d)}
+ DEV=d;fin()}
 function verifyKey(k){k=String(k||'').replace(/\s+/g,'');var m=/^EBL1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(k);if(!m)return{ok:false,why:'That does not look like an e-BASA key. It starts with EBL1.'};
- if(!/^[0-9a-fA-F]{64}$/.test(PUBHEX))return{ok:false,why:'Keys are not enabled in this copy of e-BASA yet.'};
+ if(!/^[0-9a-fA-F]{64}$/.test(PUBHEX))return{ok:false,soft:true,why:'Keys are not enabled in this copy of e-BASA yet.'};
  var body,sig;try{body=b64u(m[1]);sig=b64u(m[2])}catch(e){return{ok:false,why:'The key is damaged. Please copy it again.'}}
  if(!ed25519Verify(sig,body,hex2b(PUBHEX)))return{ok:false,why:'This key is not valid. Please copy the whole key again, or ask the developer.'};
  var p;try{p=JSON.parse(new TextDecoder().decode(body))}catch(e){return{ok:false,why:'The key is damaged.'}}
  if(!p||p.p!=='EBL'||(p.t!=='LT'&&p.t!=='EV'))return{ok:false,why:'This key type is not recognised.'};
+ if(p.m){var m2=String(p.m).toUpperCase();if(!DEV)return{ok:false,soft:true,why:'Checking this computer. Please try again in a moment.'};if(m2!==DEV)return{ok:false,why:'This key is for a different computer. Each key works on one computer only. Send the Device code shown in this window to the developer to get a key for this computer.'}}
  return{ok:true,p:p,key:k}}
 
 /* ---------- evaluation state (never locks) ---------- */
@@ -5703,7 +5712,7 @@ function state(){var s=load(),now=Date.now(),seen=Date.parse(s.seen)||now;if(now
  return{s:s,used:used,total:total,left:left,licensed:!!lt,lic:lt,ended:!lt&&left<=0}}
 function addKey(r){var s=load();var p=r.p;if(s.keys.some(function(k){return k.n===p.n}))return'already';s.keys.push({t:p.t,n:p.n,s:p.s||'',i:p.i||'',d:p.d||0,key:r.key});SV(KEY,s);return'ok'}
 /* re-verify stored keys at every start (a hand-edited record is dropped) */
-function recheck(){var s=load(),good=s.keys.filter(function(k){return verifyKey(k.key).ok});if(good.length!==s.keys.length){s.keys=good;SV(KEY,s)}}
+function recheck(){var s=load(),good=s.keys.filter(function(k){var r=verifyKey(k.key);return r.ok||r.soft});if(good.length!==s.keys.length){s.keys=good;SV(KEY,s)}}
 
 /* ---------- anonymous report ---------- */
 function cyrb(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
@@ -5738,10 +5747,10 @@ function contactLine(){return CONTACT?esc(CONTACT):'the e-BASA developer, Darwin
 function ensure(){if($('v33Pop'))return;document.head.insertAdjacentHTML('beforeend',css);
  document.body.insertAdjacentHTML('beforeend',
  '<dialog id="v33Pop" aria-labelledby="v33pt"><div class="v33h"><h2 id="v33pt"></h2><small id="v33ps"></small></div><div class="v33b"><div id="v33pb"></div><div class="v33btns"><button class="pri" id="v33pRep">📄 Create evaluation report</button><button id="v33pKey">🔑 Enter lifetime key</button><button class="gh" id="v33pLater">Remind me later</button></div><p style="font-size:.85rem;color:#556;margin:12px 0 0">e-BASA stays open and free for all learners. This message is only a reminder for the teacher.</p></div></dialog>'+
- '<dialog id="v33Key" aria-labelledby="v33kt"><div class="v33h"><h2 id="v33kt">🔑 Enter your e-BASA key</h2></div><div class="v33b"><p>Paste the key the developer sent you. It starts with <b>EBL1.</b></p><textarea id="v33kIn" spellcheck="false" placeholder="EBL1...."></textarea><div class="v33msg" id="v33kMsg"></div><div class="v33btns"><button class="pri" id="v33kGo">Activate</button><button class="gh" id="v33kX">Close</button></div></div></dialog>'+
+ '<dialog id="v33Key" aria-labelledby="v33kt"><div class="v33h"><h2 id="v33kt">🔑 Enter your e-BASA key</h2></div><div class="v33b"><div style="border:2px dashed #9fb4c8;border-radius:12px;padding:8px 12px;margin:0 0 10px;background:#f6f9fc"><small>This computer\'s <b>Device code</b>. Send it to the developer when you ask for a key.</small><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b id="v33kDev" style="font-family:monospace;font-size:1.05rem;letter-spacing:1px"></b><button type="button" id="v33kDevC">Copy code</button></div></div><p>Paste the key the developer sent you. It starts with <b>EBL1.</b></p><textarea id="v33kIn" spellcheck="false" placeholder="EBL1...."></textarea><div class="v33msg" id="v33kMsg"></div><div class="v33btns"><button class="pri" id="v33kGo">Activate</button><button class="gh" id="v33kX">Close</button></div></div></dialog>'+
  '<dialog id="v33Rep" aria-labelledby="v33rt"><div class="v33h"><h2 id="v33rt">📄 e-BASA evaluation report</h2><small>Check what will be saved, then send the file to the developer.</small></div><div class="v33b"><p>This report has <b>no learner names</b>. It only has class totals and scrambled learner ids.</p><pre id="v33rTx"></pre><label class="v33l"><input type="checkbox" id="v33rL" checked><span>Include one line per learner (scrambled id, levels, scores, speed, minutes). Untick to send class totals only.</span></label><label class="v33l" id="v33rCw"><input type="checkbox" id="v33rC"><span>I agree to send this report (no learner names) to the developer of e-BASA to help improve the app.</span></label><div class="v33msg" id="v33rMsg"></div><div class="v33btns"><button class="pri" id="v33rSend">📧 Send to developer</button><button class="pri" id="v33rSave">💾 Save report file</button><button id="v33rCopy">📋 Copy report</button><button class="gh" id="v33rX">Close</button></div></div></dialog>');
  $('v33pLater').onclick=function(){$('v33Pop').close()};$('v33pRep').onclick=function(){$('v33Pop').close();openRep()};$('v33pKey').onclick=function(){$('v33Pop').close();openKey()};
- $('v33kX').onclick=function(){$('v33Key').close()};$('v33rX').onclick=function(){$('v33Rep').close()};
+ $('v33kX').onclick=function(){$('v33Key').close()};$('v33kDevC').onclick=function(){try{navigator.clipboard.writeText(DEV)}catch(e){}var r=document.createRange();r.selectNodeContents($('v33kDev'));var s=getSelection();s.removeAllRanges();s.addRange(r)};$('v33rX').onclick=function(){$('v33Rep').close()};
  $('v33kGo').onclick=function(){var m=$('v33kMsg'),r=verifyKey($('v33kIn').value);if(!r.ok){m.className='v33msg bad';m.textContent=r.why;return}addKey(r);m.className='v33msg ok';m.textContent=r.p.t==='LT'?'✅ Thank you! Lifetime key accepted'+(r.p.s?' for '+r.p.s:'')+'.':'✅ Key accepted. Your evaluation was extended by '+(r.p.d||0)+' days.';refresh();setTimeout(function(){$('v33Key').close()},1600)};
  $('v33rL').onchange=function(){fillRep()};
  $('v33rSend').onclick=function(){var m=$('v33rMsg');if(!$('v33rC').checked){m.className='v33msg bad';m.textContent='Please tick the box to agree before sending.';return}
@@ -5751,7 +5760,7 @@ function ensure(){if($('v33Pop'))return;document.head.insertAdjacentHTML('before
  fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(){var s=load();s.rep=new Date().toISOString();s.sent=(s.sent||0)+1;SV(KEY,s);m.className='v33msg ok';m.textContent='✅ Sent! Thank you. The developer will send your lifetime key. If it does not arrive in a few days, use Save report file or Copy report and send it by Messenger.';b.disabled=false},function(){m.className='v33msg bad';m.textContent='Could not send. Please check your internet and try again, or use Save report file.';b.disabled=false})};
  $('v33rCopy').onclick=function(){var js=JSON.stringify(buildReport($('v33rL').checked)),m=$('v33rMsg'),done=function(ok){m.className=ok?'v33msg ok':'v33msg bad';m.innerHTML=ok?'✅ Copied. Paste it in a message to '+contactLine()+'.':'Could not copy. Please use Save report file.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(js).then(function(){done(true)},function(){done(false)});else done(false)};
  $('v33rSave').onclick=function(){var r=buildReport($('v33rL').checked),sc=(r.school.name||'school').replace(/[^A-Za-z0-9]+/g,'_').slice(0,30)||'school';saveFile('eBASA_evaluation_report_'+sc+'_'+today()+'.json',JSON.stringify(r,null,1));var s=load();s.rep=new Date().toISOString();SV(KEY,s);$('v33rMsg').className='v33msg ok';$('v33rMsg').innerHTML='✅ Saved. Now send the file to '+contactLine()+'. You can send it by Messenger, email or Bluetooth.'}}
-function openKey(){ensure();$('v33kIn').value='';$('v33kMsg').textContent='';try{$('v33Key').showModal()}catch(e){$('v33Key').setAttribute('open','')}}
+function openKey(){ensure();$('v33kIn').value='';$('v33kMsg').textContent='';$('v33kDev').textContent=DEV||'…';try{$('v33Key').showModal()}catch(e){$('v33Key').setAttribute('open','')}}
 function fillRep(){$('v33rTx').textContent=reportText(buildReport(false))+($('v33rL').checked?'\n\nPer-learner lines: '+buildReport(true).learners.length:'')}
 function openRep(){ensure();$('v33rMsg').textContent='';var can=/^https:\/\//.test(ENDPOINT);$('v33rSend').hidden=!can;$('v33rCw').hidden=!can;$('v33rSave').className=can?'':'pri';fillRep();try{$('v33Rep').showModal()}catch(e){$('v33Rep').setAttribute('open','')}}
 function popup(kind){ensure();var st=state(),t=$('v33pt'),sub=$('v33ps'),b=$('v33pb');
@@ -5771,13 +5780,12 @@ var sessionShown=false;
 function reminder(src){var st=state();if(st.licensed)return;var s=st.s,td=today();
  if(st.ended){if(src==='tc'){if(sessionShown)return;sessionShown=true;popup('ended');return}if(s.popDay===td)return;s.popDay=td;SV(KEY,s);sessionShown=true;popup('ended')}
  else if(st.left<=30){var wk=Math.floor(Date.now()/(7*DAY));if(String(s.popWarn)===String(wk))return;s.popWarn=String(wk);SV(KEY,s);popup('warn')}}
-function init(){recheck();state();mountAbout();var ob=$('openAbout');if(ob)ob.addEventListener('click',function(){mountAbout();refresh()});
+function init(){devInit(function(){recheck();state();refresh()});mountAbout();var ob=$('openAbout');if(ob)ob.addEventListener('click',function(){mountAbout();refresh()});
  var tc=$('openTeacher');if(tc)tc.addEventListener('click',function(){setTimeout(function(){reminder('tc')},700)});
  setTimeout(function(){reminder('start')},2500)}
-window.__v33={endpoint:function(){return ENDPOINT},state:state,verifyKey:verifyKey,addKey:addKey,buildReport:buildReport,popup:popup,openKey:openKey,openRep:openRep,reminder:reminder,sha512:sha512,ed25519Verify:ed25519Verify};
+window.__v33={device:function(){return DEV},recheck:recheck,endpoint:function(){return ENDPOINT},state:state,verifyKey:verifyKey,addKey:addKey,buildReport:buildReport,popup:popup,openKey:openKey,openRep:openRep,reminder:reminder,sha512:sha512,ed25519Verify:ed25519Verify};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-
 </script>
 <script>
 /* ===== e-BASA v3.4: Auto Record for teachers (class record, Excel, summary, parent notes, code cards, quick class setup)

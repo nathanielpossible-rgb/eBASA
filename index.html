@@ -510,7 +510,7 @@ html,body{overscroll-behavior:auto!important}
 @media(max-width:980px){body:not(.focus-mode) #readingMain #passageText{overflow-y:visible!important;touch-action:pan-y}}
 @media(pointer:coarse){#passageText{touch-action:pan-y;-webkit-overflow-scrolling:touch}}
 </style>
-</head>
+<style>.v31-w.pv{background:#fff0cf;box-shadow:inset 0 -3px 0 #f59e0b}.v31-w.pv::before{content:'↺';font-size:.6em;color:#b45309;vertical-align:super;margin-right:1px}.v31-prev{background:#fff7e0;border:1px solid #f5c25a;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:.85rem}</style></head>
 <body>
 <header class="app-header"><div class="header-brand"><h1><span class="brand-go">e</span><span class="brand-plus">-</span>BASA</h1><p>An Offline Reading Companion • READ • PRACTICE • PROGRESS</p></div><div class="header-quote"><button type="button" class="about-trigger" id="installBtn" hidden>📲 INSTALL APP</button><button type="button" class="about-trigger" id="openTeacher">👩‍🏫 TEACHER CORNER</button><button type="button" class="about-trigger" id="openAbout">📘 ABOUT THIS PROJECT</button></div></header>
 
@@ -521,7 +521,7 @@ html,body{overscroll-behavior:auto!important}
    <div class="about-glance-title">e-BASA</div>
    <div class="about-glance-tag">An Offline Reading Companion • READ • PRACTICE • PROGRESS</div>
    <dl class="about-facts">
-    <div><dt>Version</dt><dd><b>3.4</b></dd></div>
+    <div><dt>Version</dt><dd><b>3.5</b></dd></div>
     <div><dt>Grade levels</dt><dd>Grades 1–6</dd></div>
     <div><dt>Passages</dt><dd>216 in all: 66 original e-BASA stories and readings, 62 BULIG, 40 Phil-IRI English and 48 Phil-IRI Filipino (teacher only)</dd></div>
     <div><dt>Word Helper</dt><dd>About 7,190 words, with verb forms and parts of speech</dd></div>
@@ -3773,7 +3773,7 @@ body.focus-mode #readingMain{padding:10px 18px}
  $('tcGrade').onchange=()=>{pristine=false;buildPassages()};$('tcStage').onchange=()=>{pristine=false;buildPassages()};
  $('tcPassage').onchange=()=>{pristine=false;onPassage()};
  ['tcWords','tcCompCorrect','tcCompTotal','tcLearner','tcDate','tcRemarks','tcOther'].forEach(id=>$(id).addEventListener('input',()=>{pristine=false;calc()}));
- window.tcOnPassage=p=>{pendingPassage=p};
+ window.tcOnPassage=p=>{pendingPassage=p};window.__tcEditId=()=>editingId;
 
  // ---------- live calculation ----------
  let last={};
@@ -3805,7 +3805,7 @@ body.focus-mode #readingMain{padding:10px 18px}
   if(!(L.words>0)){msg('Please enter the number of words in the passage.',true);$('tcWords').focus();return}
   if(L.total>L.words){msg('Total miscues cannot be more than the number of words.',true);return}
   if(L.cc>L.ct){msg('Correct comprehension answers cannot be more than the total questions.',true);return}
-  const rec={id:editingId||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),v:2,learner,date,grade,stage,passage,passageId,words:L.words,miscues:Object.assign({},mc),selfCorrections:selfc,totalMiscues:L.total,score:L.score,level:L.lv,seconds:L.secs||null,wpm:L.wpm,speedLevel:L.sl,compCorrect:L.ct>0?L.cc:null,compTotal:L.ct>0?L.ct:null,comprehension:L.comp,remarks:$('tcRemarks').value.trim(),period:(window.__v21&&window.__v21.periodFor(editingId))||'',savedAt:new Date().toISOString()};
+  const rec={id:editingId||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),v:2,learner,date,grade,stage,passage,passageId,words:L.words,miscues:Object.assign({},mc),selfCorrections:selfc,totalMiscues:L.total,score:L.score,level:L.lv,seconds:L.secs||null,wpm:L.wpm,speedLevel:L.sl,compCorrect:L.ct>0?L.cc:null,compTotal:L.ct>0?L.ct:null,comprehension:L.comp,remarks:$('tcRemarks').value.trim(),period:(window.__v21&&window.__v21.periodFor(editingId))||'',savedAt:new Date().toISOString(),passageGrade:Number(String(grade).replace(/\D/g,''))||null,enrolledGrade:(window.__v35?window.__v35.enrolledOf(learner).grade:0)||null,section:(window.__v35?window.__v35.enrolledOf(learner).section:'')||'',appV:'3.5',marks:(window.__v31&&window.__v31.getMarks?window.__v31.getMarks():[])};
   const all=getAll();const ix=all.findIndex(r=>r.id===rec.id);if(ix>=0)all[ix]=rec;else all.push(rec);putAll(all);
   const was=editingId;msg((was?'Updated: ':'Saved: ')+learner+' • '+fmtScore(L.score)+' • '+L.lv+(L.wpm!=null?' • '+fmtWpm(L.wpm)+' wpm':'')+'.'+(stage==='Post-test'&&window.__v22&&window.__v22.check({score:L.score,wpm:L.wpm,comprehension:L.comp}).ready?' 🌟 MILESTONE REACHED!':''));
   clearForm(false);renderAll()}
@@ -3817,7 +3817,7 @@ body.focus-mode #readingMain{padding:10px 18px}
   $('tcWords').value=r.words;MISC.forEach(m=>mc[m.k]=(r.miscues&&r.miscues[m.k])||0);selfc=r.selfCorrections||0;
   tReset();T.acc=r.seconds||0;$('tcSeconds').value=r.seconds||'';$('tcClock').textContent=fmtClock(T.acc);
   $('tcCompCorrect').value=r.compCorrect==null?'':r.compCorrect;$('tcCompTotal').value=r.compTotal==null?'':r.compTotal;$('tcRemarks').value=r.remarks||'';
-  editingId=id;$('tcCancelEdit').hidden=false;$('tcSave').textContent='💾 Update assessment';msg('Editing a saved record. Change what you need, then press Update.');pristine=false;calc();$('tcBody')&&0;dlg.querySelector('.tc-body').scrollTop=0}
+  editingId=id;$('tcCancelEdit').hidden=false;$('tcSave').textContent='💾 Update assessment';msg('Editing a saved record. Change what you need, then press Update.');if(window.__v31&&window.__v31.setMarks)setTimeout(()=>window.__v31.setMarks(r.marks||[]),0);pristine=false;calc();$('tcBody')&&0;dlg.querySelector('.tc-body').scrollTop=0}
 
  // ---------- keyboard ----------
  document.addEventListener('keydown',e=>{if(!dlg.open||$('tcPanel-assess').hidden||$('tcDetailDialog').open)return;const t=e.target,tag=t&&t.tagName;
@@ -3832,7 +3832,7 @@ body.focus-mode #readingMain{padding:10px 18px}
  // ---------- records & progress ----------
  function learnersMap(){const m=new Map();sortedRecs().forEach(r=>{const k=String(r.learner||'').trim().toLowerCase();if(!k)return;if(!m.has(k))m.set(k,{name:(window.__v22nm?window.__v22nm(r.learner):r.learner),recs:[]});m.get(k).recs.push(r)});return m}
  function progressOf(L){const sc=L.recs.filter(r=>r._score!=null);const pre=sc.find(r=>r._stage==='Pre-test')||null;const latest=sc.length?sc[sc.length-1]:null;const post=[...sc].reverse().find(r=>r._stage==='Post-test')||null;
-  const end=post||latest;const change=(pre&&end&&pre!==end)?end._score-pre._score:null;const wl=[...L.recs].reverse().find(r=>r._wpm!=null);return {pre,latest:end,change,wpm:wl?wl._wpm:null,grade:L.recs[L.recs.length-1].grade}}
+  const end=post||latest;const gN=x=>Number(String(x&&x.grade).replace(/\D/g,''))||0;const cp=pre?sc.filter(r=>r!==pre&&gN(r)===gN(pre)):[];const cmp=[...cp].reverse().find(r=>r._stage==='Post-test')||cp[cp.length-1]||null;const change=cmp?cmp._score-pre._score:null;const wl=[...L.recs].reverse().find(r=>r._wpm!=null);return {pre,latest:end,change,wpm:wl?wl._wpm:null,grade:L.recs[L.recs.length-1].grade}}
  function renderKpis(){const M=learnersMap(),all=sortedRecs();const rows=[...M.values()].map(L=>({L,P:progressOf(L)}));
   const both=rows.filter(x=>x.P.pre&&x.P.latest&&x.P.pre!==x.P.latest);const ch=rows.filter(x=>x.P.change!=null);const avg=ch.length?ch.reduce((s,x)=>s+x.P.change,0)/ch.length:null;
   $('tcKpis').innerHTML=[['Learners assessed',M.size],['Assessments saved',all.length],['With pre-test and later result',both.length],['Average change (points)',avg==null?'—':(avg>0?'+':'')+avg.toFixed(1)]].map(([l,v])=>`<div class="tc-kpi"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -3866,6 +3866,7 @@ body.focus-mode #readingMain{padding:10px 18px}
   <p class="tc-meaning" style="min-height:0">${lv?MEANING[lv]:''}</p>
   <table class="tc-table tc-mini"><thead><tr><th class="l">Miscue</th><th>Count</th></tr></thead><tbody>${mis}</tbody></table>
   ${r.comprehension!=null?`<p><b>Comprehension:</b> ${r.compCorrect}/${r.compTotal} (${Math.round(r.comprehension)}%)</p>`:''}
+  ${window.__v31&&window.__v31.reviewHtml?window.__v31.reviewHtml(r):''}
   <p><b>Remarks:</b> ${esc(r.remarks)||'—'}</p>`;
   try{$('tcDetailDialog').showModal()}catch(e){$('tcDetailDialog').setAttribute('open','')}}
  $('tcDetailClose').onclick=()=>$('tcDetailDialog').close();
@@ -3874,26 +3875,28 @@ body.focus-mode #readingMain{padding:10px 18px}
  function dl(name,text,mime){const b=new Blob([text],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
  const csvc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  $('tcExportCsv').onclick=()=>{const rows=sortedRecs();if(!rows.length){alert('There are no assessment records to export yet.');return}
-  const head=['Learner','Date','Grade','Stage','Passage','Words',...MISC.map(m=>m.en),'Total miscues','Self-corrections','Oral reading score %','Reading level','Seconds','Words per minute','Speed level','Comprehension correct','Comprehension total','Comprehension %','Remarks','Note'];
-  const lines=[head.map(csvc).join(',')];rows.forEach(r=>lines.push([(window.__v22nm?window.__v22nm(r.learner):r.learner),r.date,r.grade,r._stage,r.passage,r._words,...MISC.map(m=>r.miscues?(r.miscues[m.k]||0):''),r._miscues,r.selfCorrections,r._score==null?'':Math.round(r._score*10)/10,levelOf(r._score)||'',r.seconds,r._wpm==null?'':Math.round(r._wpm),speedLevelOf(r._wpm)||'',r.compCorrect,r.compTotal,r.comprehension==null?'':Math.round(r.comprehension*10)/10,r.remarks,r._legacy?'Saved with an earlier version (accuracy used as score)':''].map(csvc).join(',')));
+  const head=['Learner','Date','Grade','Stage','Passage','Words',...MISC.map(m=>m.en),'Total miscues','Self-corrections','Oral reading score %','Reading level','Seconds','Words per minute','Speed level','Comprehension correct','Comprehension total','Comprehension %','Remarks','Note','Enrolled grade','Section','Passage grade','Grade gap (passage − enrolled)','Passage ID','Passage source','Language','Word reading level','Comprehension level','Profile (lower of the two)','Period','Date saved','App version','Marked words (type)'];
+  const lines=[head.map(csvc).join(',')];rows.forEach(r=>lines.push([(window.__v22nm?window.__v22nm(r.learner):r.learner),r.date,r.grade,r._stage,r.passage,r._words,...MISC.map(m=>r.miscues?(r.miscues[m.k]||0):''),r._miscues,r.selfCorrections,r._score==null?'':Math.round(r._score*10)/10,levelOf(r._score)||'',r.seconds,r._wpm==null?'':Math.round(r._wpm),speedLevelOf(r._wpm)||'',r.compCorrect,r.compTotal,r.comprehension==null?'':Math.round(r.comprehension*10)/10,r.remarks,r._legacy?'Saved with an earlier version (accuracy used as score)':''].concat((()=>{const V=window.__v35;if(!V)return[];const e=r.enrolledGrade||V.enrolledOf(r.learner).grade||'',sec=r.section||V.enrolledOf(r.learner).section||'',pg=r.passageGrade||(Number(String(r.grade).replace(/\D/g,''))||'');return[e,sec,pg,(e&&pg)?pg-e:'',r.passageId||'',V.sourceOf(r),V.langOf(r),V.wordLv(r)||'',V.compLv(r)||'',V.profile(r)||'',r.period||'',r.savedAt||'',r.appV||'',V.marksText(r)]})()).map(csvc).join(',')));
   dl('eBASA_assessments.csv','﻿'+lines.join('\r\n'),'text/csv;charset=utf-8');$('tcRecMsg').textContent='CSV exported.'};
  $('tcBackup').onclick=()=>{dl('eBASA_assessments_backup.json',JSON.stringify({format:'EBASA-ASSESSMENTS',version:2,exportedAt:new Date().toISOString(),records:getAll(),v21:(window.__v21?window.__v21.exportData():null)},null,2),'application/json');$('tcRecMsg').textContent='Backup file downloaded. Keep it in a safe place; it contains learner codes.'};
  $('tcRestore').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);const recs=Array.isArray(d)?d:d.records;if(!Array.isArray(recs))throw 0;const all=getAll();let add=0;try{if(!Array.isArray(d)&&d.v21&&window.__v21)window.__v21.importData(d.v21)}catch(e9){}recs.forEach(r=>{if(r&&r.learner&&!all.some(x=>x.id&&x.id===r.id)){if(!r.id)r.id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);all.push(r);add++}});putAll(all);renderAll();$('tcRecMsg').textContent='Restored '+add+' record(s). Existing records were kept.'}catch(err){$('tcRecMsg').textContent='That file is not a valid assessment backup.';$('tcRecMsg').className='tc-msg err'}e.target.value=''};rd.readAsText(f)};
  $('tcClearAll').onclick=()=>{if(confirm('Delete ALL reading assessment records saved on this computer? Export a backup first.')){putAll([]);renderAll()}};
 
  // ---------- printable report ----------
- function printReport(name){const L=learnersMap().get(String(name).toLowerCase());if(!L)return;const P=progressOf(L);
+ function profileHtml(name){const L=learnersMap().get(String(name).toLowerCase());if(!L)return'';const P=progressOf(L);
   const rows=L.recs.map(r=>`<tr><td class="l">${esc(r.date)}</td><td class="l">${esc(r._stage)}</td><td class="l">${esc(r.passage)}</td><td>${r._words==null?'':r._words}</td>${MISC.map(m=>`<td>${r.miscues?(r.miscues[m.k]||0):'–'}</td>`).join('')}<td><b>${r._miscues==null?'':r._miscues}</b></td><td><b>${fmtScore(r._score)}</b></td><td>${levelOf(r._score)||''}</td><td>${fmtWpm(r._wpm)}</td></tr>`).join('');
   const remarks=L.recs.filter(r=>r.remarks).map(r=>`<li><b>${esc(r.date)} – ${esc(r.passage)}:</b> ${esc(r.remarks)}</li>`).join('');
-  $('tcPrintArea').innerHTML=`<div class="pr-head">${window.__v21?window.__v21.hdr():'<div>Department of Education</div>'}<div><b>Reading Progress Monitoring: Oral Reading Assessment Record</b></div></div>
+  const mkBlock=L.recs.filter(r=>r.marks&&r.marks.length).map(r=>{const w=(r.marks||[]).filter(m=>m.k!=='stop').map(m=>esc((m.w||'#'+(m.i+1))+' ('+(m.k==='self'?'S':m.n)+')')).join(', ');return w?`<li><b>${esc(r.date)} – ${esc(r.passage)}:</b> ${w}</li>`:''}).join('');
+  return `<div class="pr-head">${window.__v21?window.__v21.hdr():'<div>Department of Education</div>'}<div><b>Reading Progress Monitoring: Oral Reading Assessment Record</b></div></div>
   <table style="margin-bottom:8pt"><tr><td class="l"><b>Learner code:</b> ${esc(L.name)}</td><td class="l"><b>Grade:</b> ${esc(P.grade)}</td><td class="l"><b>Date printed:</b> ${esc(todayStr())}</td></tr></table>
   <table><thead><tr><th class="l">Date</th><th class="l">Stage</th><th class="l">Passage</th><th>Words</th><th>Mispron.</th><th>Omis.</th><th>Subst.</th><th>Insert.</th><th>Repet.</th><th>Transp.</th><th>Rever.</th><th>Total miscues</th><th>Score %</th><th>Level</th><th>WPM</th></tr></thead><tbody>${rows}</tbody></table>
   <h2>Summary</h2><p>${P.pre?`Pre-test: <b>${fmtScore(P.pre._score)}</b> (${levelOf(P.pre._score)}). `:'No pre-test recorded. '}${P.latest&&P.latest!==P.pre?`${esc(P.latest._stage)}: <b>${fmtScore(P.latest._score)}</b> (${levelOf(P.latest._score)}). `:''}${P.change!=null?`Change: <b>${P.change>=0?'+':''}${(Math.round(P.change*10)/10).toFixed(1)} points</b>.`:''}</p>
   <p style="font-size:9pt">Oral reading score = (words − miscues) ÷ words × 100. Levels: Independent 97–100%, Instructional 90–96%, Frustration 89% and below (Phil-IRI and commonly used oral reading benchmarks). Reading speed = words ÷ seconds × 60.</p>
+  ${mkBlock?`<h2>Marked words <small>(1 mispronounced, 2 omitted, 3 substituted, 4 inserted, 5 repeated, 6 transposed, 7 reversed, S self-corrected)</small></h2><ul>${mkBlock}</ul>`:''}
   ${remarks?`<h2>Teacher’s remarks</h2><ul>${remarks}</ul>`:''}
-  <div class="pr-sign"><div>Prepared by:<br><br>_______________________<br>Teacher</div><div>Noted by:<br><br>School Head</div></div>`;
-  document.body.classList.add('tc-printing');const done=()=>{document.body.classList.remove('tc-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}},60)}
- window.__tc={printReport,state:()=>last,records:()=>sortedRecs()};
+  <div class="pr-sign"><div>Prepared by:<br><br>_______________________<br>Teacher</div><div>Noted by:<br><br>School Head</div></div>`}
+ function printReport(name){const h=profileHtml(name);if(!h)return;$('tcPrintArea').innerHTML=h;document.body.classList.add('tc-printing');const done=()=>{document.body.classList.remove('tc-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}},60)}
+ window.__tc={printReport,profileHtml,state:()=>last,records:()=>sortedRecs()};
 
  // ================= V19: Reading Analytics, Research evaluation and Report Center =================
  (function(){
@@ -4069,7 +4072,7 @@ body.focus-mode #readingMain{padding:10px 18px}
    if(r.research){const g=$('rcGrade').value,R=researchData(g);const T=researchTables(R);const L=[];T.forEach(t=>{L.push(t.head);t.rows.forEach(x=>L.push(x))});return{title:'Reading Intervention Evaluation: Pre-test and Post-test Results',head:T[1].head,rows:T[1].rows,html:R.ps.length?researchBody(R):'<p>No pre-test and post-test pairs yet.</p>',empty:!R.ps.length}}
    const b=r.build(rcOpt());return{title:b.title,head:b.head,rows:b.rows,html:b.body,empty:!b.rows.length}}
   function rcPreview(){const c=curReport();const pv=$('rcPreview');pv.className='v19doc';if(!c){pv.innerHTML='';return}
-   if(c.special==='profile'){pv.innerHTML=`<p>Press <b>Print</b> to print the profile of <b>${esc($('rcLearner').value||'…')}</b>. It shows every assessment of the learner, the miscue counts and the progress summary.</p>`;return}
+   if(c.special==='profile'){{const h=window.__tc&&window.__tc.profileHtml?window.__tc.profileHtml($('rcLearner').value):'';pv.innerHTML=h?`<div class="v19doc">${h}</div>`:'<p>Choose a learner to see the profile.</p>'};return}
    pv.innerHTML=docHtml(c.title,rcSub(),c.html)}
   function saveCfg(){sv(Object.assign(ld(),{sy:$('rcSY').value.trim(),prep:$('rcPrep').value.trim(),chk:$('rcChk').value.trim(),not:$('rcNot').value.trim()}))}
   ['rcReport','rcGrade','rcFrom','rcTo','rcLearner'].forEach(id=>$(id).onchange=()=>{if(id==='rcReport')fillRc();rcPreview()});
@@ -5363,11 +5366,15 @@ refresh();
  /* ---------- tap-the-word marking ---------- */
  function toks(t){return String(t||'').split(/(\s+)/)}
  function markHost(){let h=$('v31Mark');if(h)return h;const m=$('tcMiscues');if(!m)return null;h=document.createElement('details');h.id='v31Mark';h.className='v31-mark';
-  h.innerHTML='<summary>👆 Mark on the passage <small>(tap a word, then tap the miscue)</small></summary><div class="v31-pass" id="v31Pass"></div><div class="v31-bar" id="v31Bar" hidden></div><div class="v31-hint">The tap adds to the counters below. “Stopped here” sets the words read.</div>';
-  m.parentNode.insertBefore(h,m);h.addEventListener('toggle',()=>{if(h.open)drawPass()});return h}
- function drawPass(){const P=$('v31Pass');if(!P)return;if(!cur){P.textContent='';return}let n=-1,h='';
+  h.innerHTML='<summary>👆 Mark on the passage <small>(tap a word, then tap the miscue)</small></summary><div class="v31-prev" id="v31Prev" hidden></div><div class="v31-pass" id="v31Pass"></div><div class="v31-bar" id="v31Bar" hidden></div><div class="v31-hint">The tap adds to the counters below. “Stopped here” sets the words read.</div>';
+  m.parentNode.insertBefore(h,m);h.addEventListener('toggle',()=>{if(h.open)drawPass()});const LI=$('tcLearner');if(LI)LI.addEventListener('input',()=>{if(cur){const had=!!prevInfo();if(had&&!h.open)h.open=true;else if(h.open)drawPass()}});return h}
+ function prevInfo(){if(!cur)return null;const L=$('tcLearner');const l=L&&nrm(L.value);if(!l)return null;const eid=window.__tcEditId?window.__tcEditId():null;
+  const a=recs().filter(r=>r&&r.id!==eid&&nrm(r.learner)===l&&r.passageId===cur.id&&Array.isArray(r.marks)&&r.marks.some(m=>m.k!=='stop'&&m.k!=='self'));if(!a.length)return null;
+  const map={};a.forEach(r=>r.marks.forEach(m=>{if(m.k==='stop'||m.k==='self')return;const o=map[m.i]=map[m.i]||{n:0,w:m.w||'',types:{},last:''};o.n++;o.types[m.k]=1;if(String(r.date)>o.last)o.last=String(r.date)}));return{map,count:a.length,words:Object.keys(map).map(Number).sort((x,y)=>x-y).map(i=>map[i].w||('#'+(i+1)))}}
+ function pvTitle(o){return 'Missed before ('+o.n+'x, last '+o.last+'): '+Object.keys(o.types).map(k=>(TYPES.find(y=>y[0]===k)||[])[2]||k).join(', ')}
+ function drawPass(){const P=$('v31Pass');if(!P)return;const PV=prevInfo();const B=$('v31Prev');if(B){B.hidden=!PV;B.innerHTML=PV?'🔁 <b>Missed before on this passage</b> ('+PV.words.length+' word'+(PV.words.length===1?'':'s')+' in '+PV.count+' earlier assessment'+(PV.count===1?'':'s')+'): '+PV.words.map(esc).join(', ')+'. They are highlighted <span class="v31-w pv">like this</span>. Listen for them; tap a word to mark it again.':''}if(!cur){P.textContent='';return}let n=-1,h='';
   toks(cur.text).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){h+=' ';return}if(!hasWord(t)){h+=esc(t);return}n++;const mk=marks.filter(x=>x.i===n);
-   h+=`<span class="v31-w${n===sel?' on':''}${mk.length?' mk':''}" data-i="${n}"${mk.length?` data-m="${mk.map(x=>x.k==='self'?'S':x.n).join('')}"`:''}>${esc(t)}</span>`});
+   h+=`<span class="v31-w${n===sel?' on':''}${mk.length?' mk':''}${PV&&PV.map[n]?' pv':''}" data-i="${n}"${PV&&PV.map[n]?` title="${esc(pvTitle(PV.map[n]))}"`:''}${mk.length?` data-m="${mk.map(x=>x.k==='self'?'S':x.n).join('')}"`:''}>${esc(t)}</span>`});
   P.innerHTML=h;const stop=marks.find(x=>x.k==='stop');if(stop){P.querySelectorAll('.v31-w').forEach(e=>{if(+e.dataset.i>stop.i)e.classList.add('dim')})}}
  function drawBar(){const B=$('v31Bar');if(!B)return;if(sel<0){B.hidden=true;return}B.hidden=false;
   B.innerHTML=TYPES.map(t=>`<button type="button" data-k="${t[0]}" data-n="${t[1]}">${t[1]} ${t[2]}</button>`).join('')+'<button type="button" data-k="self" class="s">S Self-corrected</button><button type="button" data-k="stop" class="st">⏹ Stopped here</button><button type="button" data-k="undo" class="u">↶ Undo</button><button type="button" data-k="clr" class="u">Clear marks</button>'}
@@ -5380,27 +5387,40 @@ refresh();
  function clearMarks(undoCounts){if(undoCounts&&window.__tcBump)marks.filter(x=>x.k!=='stop').forEach(x=>window.__tcBump(x.k,-1));
   if(marks.some(x=>x.k==='stop')&&cur){const w=$('tcWords');w.value=cur.philiri?cur.philiri.words:(cur.words||toks(cur.text).filter(hasWord).length);w.dispatchEvent(new Event('input',{bubbles:true}))}
   marks=[];sel=-1;drawBar();drawPass()}
+function wordAt(i,text){let n=-1,res='';toks(text).forEach(t=>{if(!t||/^\s+$/.test(t)||!hasWord(t))return;n++;if(n===i)res=t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')});return res}
+ function getMarks(){if(!marks.length)return[];return marks.map(m=>{const o={i:m.i,k:m.k};if(m.n)o.n=m.n;if(cur&&m.k!=='stop'){const w=wordAt(m.i,cur.text);if(w)o.w=w}return o})}
+ function setMarks(a){marks=Array.isArray(a)?a.map(x=>Object.assign({},x)):[];sel=-1;const h=markHost();if(h&&marks.length)h.open=true;drawBar();drawPass()}
+ function reviewHtml(r){const M=r&&r.marks;if(!M||!M.length)return'';const p=pool().find(x=>x.id===r.passageId);const stop=M.find(x=>x.k==='stop');let h='<div class="v31-rv"><h4>👆 Marked words <small>(as marked during the assessment)</small></h4>';
+  if(p&&p.text){let n=-1,t='';toks(p.text).forEach(tk=>{if(!tk)return;if(/^\s+$/.test(tk)){t+=' ';return}if(!hasWord(tk)){t+=esc(tk);return}n++;const mk=M.filter(x=>x.i===n&&x.k!=='stop');const dim=stop&&n>stop.i;t+=mk.length?`<span class="v31-rw${mk.some(x=>x.k!=='self')?'':' s'}" title="${esc(mk.map(x=>x.k==='self'?'Self-corrected':(TYPES.find(y=>y[0]===x.k)||[])[2]).join(', '))}">${esc(tk)}<sup>${mk.map(x=>x.k==='self'?'S':x.n).join(',')}</sup></span>`:dim?`<span class="dim">${esc(tk)}</span>`:esc(tk)});h+='<div class="v31-rp">'+t+'</div>'}
+  const lines=TYPES.map(ty=>{const w=M.filter(x=>x.k===ty[0]).map(x=>x.w||('#'+(x.i+1)));return w.length?`<li><b>${ty[1]} ${ty[2]}</b> (${w.length}): ${w.map(esc).join(', ')}</li>`:''}).join('');const sc=M.filter(x=>x.k==='self').map(x=>x.w||('#'+(x.i+1)));
+  return h+'<ul>'+lines+(sc.length?`<li><b>S Self-corrected</b> (${sc.length}): ${sc.map(esc).join(', ')}</li>`:'')+(stop?'<li><b>⏹ Stopped</b> after word '+(stop.i+1)+'</li>':'')+'</ul></div>'}
  document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.v31-w');if(w&&w.closest('#v31Pass')){sel=+w.dataset.i;drawPass();drawBar();return}
   const b=e.target.closest&&e.target.closest('#v31Bar button');if(b)pressed(b.dataset.k,b.dataset.n)});
 
  /* ---------- who still needs assessing ---------- */
  function todoHost(){let h=$('v31Todo');if(h)return h;const c=$('tcLearner')&&$('tcLearner').closest('.tc-card');if(!c)return null;h=document.createElement('details');h.id='v31Todo';h.className='tc-card v31-todo';
-  h.innerHTML='<summary><b>📋 Who still needs assessing?</b> <span id="v31TodoSum"></span></summary><div class="v31-row"><label>Period<select id="v31TPer"><option value="">All periods</option><option value="BOSY">BOSY</option><option value="MOSY">MOSY</option><option value="EOSY">EOSY</option><option value="MON">Monitoring</option></select></label><label>Grade<select id="v31TGr">'+[1,2,3,4,5,6].map(n=>`<option value="${n}">Grade ${n}</option>`).join('')+'</select></label><label>Stage<select id="v31TSt"><option>Pre-test</option><option>Intervention</option><option>Post-test</option></select></label></div><div id="v31TodoList"></div>';
+  h.innerHTML='<summary><b>📋 Who still needs assessing?</b> <span id="v31TodoSum"></span></summary><div class="v31-row"><label>Period<select id="v31TPer"><option value="">All periods</option><option value="BOSY">BOSY</option><option value="MOSY">MOSY</option><option value="EOSY">EOSY</option><option value="MON">Monitoring</option></select></label><label>Grade<select id="v31TGr">'+[1,2,3,4,5,6].map(n=>`<option value="${n}">Enrolled Grade ${n}</option>`).join('')+'<option value="0">All grades</option></select></label><label>Stage<select id="v31TSt"><option>Pre-test</option><option>Intervention</option><option>Post-test</option></select></label></div><div id="v31TodoList"></div>';
   c.parentNode.insertBefore(h,c);['v31TPer','v31TGr','v31TSt'].forEach(i=>$(i).onchange=todoDraw);
   h.addEventListener('toggle',()=>{if(h.open)todoSync()});
-  h.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const g=$('tcGrade'),s=$('tcStage');g.value='Grade '+$('v31TGr').value;s.value=$('v31TSt').value;g.dispatchEvent(new Event('change'));s.dispatchEvent(new Event('change'));const l=$('tcLearner');l.value=b.dataset.pick;l.dispatchEvent(new Event('input',{bubbles:true}));l.scrollIntoView({block:'center'});l.focus()});
+  h.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const g=$('tcGrade'),s=$('tcStage');if($('v31TGr').value!=='0')g.value='Grade '+$('v31TGr').value;s.value=$('v31TSt').value;g.dispatchEvent(new Event('change'));s.dispatchEvent(new Event('change'));const l=$('tcLearner');l.value=b.dataset.pick;l.dispatchEvent(new Event('input',{bubbles:true}));l.scrollIntoView({block:'center'});l.focus()});
   return h}
  function todoSync(){if(!$('v31TGr'))return;$('v31TGr').value=String(gnum($('tcGrade').value)||4);$('v31TSt').value=$('tcStage').value;$('v31TPer').value=LS(PK,'')||'';todoDraw()}
  function todoDraw(){const L=$('v31TodoList');if(!L)return;const g=+$('v31TGr').value,st=$('v31TSt').value,per=$('v31TPer').value;
-  let ppl=master().filter(m=>gnum(m.grade)===g).map(m=>({code:m.code||m.name||'',name:m.name||'',keys:[m.code,m.name,m.lrn].filter(Boolean).map(nrm)}));
-  let note='';if(!ppl.length){const ro=(LS(RK,[])||[]);ppl=ro.map(c=>({code:String(c),name:'',keys:[nrm(c)]}));note='<div class="v31-hint">No Grade '+g+' learners in the Learner Master List yet, so this uses your recent learner codes. Add your class under <b>Learners</b> for an exact list.</div>'}
-  const done=new Set();recs().forEach(r=>{if(!r||gnum(r.grade)!==g||r.stage!==st)return;if(per&&r.period!==per)return;done.add(nrm(r.learner))});
+  const enr=m=>gnum(m.grade);
+  let ppl=master().filter(m=>g===0||enr(m)===g).map(m=>({code:m.code||'',name:m.name||'',g:enr(m),keys:[m.code,m.name,m.lrn].filter(Boolean).map(nrm)}));
+  const known=new Set();master().forEach(m=>[m.code,m.name,m.lrn].filter(Boolean).forEach(k=>known.add(nrm(k))));
+  const extra=new Map();const guess=c=>{const mm=/^g(\d)/i.exec(String(c).trim());return mm?+mm[1]:0};
+  recs().forEach(r=>{const k=nrm(r.learner);if(!k||known.has(k)||extra.has(k))return;const eg=r.enrolledGrade?+r.enrolledGrade:guess(r.learner);if(g===0||eg===g||(!eg&&gnum(r.grade)===g))extra.set(k,{code:String(r.learner).trim(),name:'',g:eg,keys:[k],extra:true})});
+  (LS(RK,[])||[]).forEach(c=>{const k=nrm(c);if(!k||known.has(k)||extra.has(k))return;const eg=guess(c);if(g===0||eg===g||!eg)extra.set(k,{code:String(c),name:'',g:eg,keys:[k],extra:true})});
+  ppl=ppl.concat([...extra.values()]);
+  let note='';const nm=master().length;if(!nm)note='<div class="v31-hint">Your <b>Learners</b> list is empty, so only learner codes can be shown. Add your class under <b>Learners</b> to see names.</div>';else if(extra.size)note='<div class="v31-hint">'+extra.size+' code(s) are not in your Learners list (shown without a name). Use <b>Learners → Add codes found</b> to add them.</div>';
+  const done=new Set();recs().forEach(r=>{if(!r||r.stage!==st)return;if(per&&r.period!==per)return;done.add(nrm(r.learner))});
   const pend=ppl.filter(p=>!p.keys.some(k=>done.has(k)));
   $('v31TodoSum').textContent=ppl.length?'· '+(ppl.length-pend.length)+' of '+ppl.length+' done':'';
-  L.innerHTML=note+(ppl.length?(pend.length?'<div class="v31-chips">'+pend.map(p=>`<button type="button" data-pick="${esc(p.code)}">${esc(p.name||p.code)}${p.name&&p.code&&p.code!==p.name?' <small>'+esc(p.code)+'</small>':''}</button>`).join('')+'</div><div class="v31-hint">Tap a name to start their assessment.</div>':'<div class="v31-ok">✅ Everyone on the list has a '+esc(st)+' record'+(per?' for '+esc(per):'')+'.</div>'):'<div class="v31-hint">No learners to show.</div>')}
+  L.innerHTML=note+(ppl.length?(pend.length?'<div class="v31-chips">'+pend.map(p=>`<button type="button" data-pick="${esc(p.code||p.name)}">${esc(p.name||p.code)}${p.name&&p.code&&p.code!==p.name?' <small>'+esc(p.code)+'</small>':''}${g===0&&p.g?' <small>G'+p.g+'</small>':''}</button>`).join('')+'</div><div class="v31-hint">Tap a name to start their assessment. Done = the learner has a '+esc(st)+' record'+(per?' for '+esc(per):'')+' at any passage level.</div>':'<div class="v31-ok">✅ Everyone on the list has a '+esc(st)+' record'+(per?' for '+esc(per):'')+'.</div>'):'<div class="v31-hint">No learners to show.</div>')}
 
  /* ---------- passage hook ---------- */
- function passage(p){cur=p||null;marks=[];sel=-1;const h=markHost();if(h){h.hidden=!cur;if(h.open)drawPass();drawBar()}
+ function passage(p){cur=p||null;marks=[];sel=-1;const h=markHost();if(h){h.hidden=!cur;if(h.open)drawPass();else if(cur&&prevInfo())h.open=true;drawBar()}
   let f=$('v31Fl');if(!f){const w=$('tcOtherWrap');if(w){f=document.createElement('div');f.id='v31Fl';f.className='v31-fl';w.parentNode.insertBefore(f,w)}}
   if(f){const only=cur&&cur.bulig&&!(cur.qs&&cur.qs.length)&&!MCQ()[cur.id];f.hidden=!only;f.textContent=only?'ℹ️ Fluency-only passage: the BULIG toolkit gives no comprehension questions for this one. Record the oral reading score and speed only.':''}}
 
@@ -5457,7 +5477,7 @@ refresh();
   $('v31CF').onclick=()=>{const g=window.__v22,seen=new Map();recs().forEach(r=>{if(!r||r.stage!=='Post-test'||!r.learner)return;const k=nrm(r.learner),o=seen.get(k);if(!o||String(r.date||'')>=String(o.date||''))seen.set(k,r)});const out=[];seen.forEach(r=>{try{if(g&&g.check({score:r.score,wpm:r.wpm,comprehension:r.comprehension!=null?r.comprehension:(r.compTotal>0&&r.compCorrect!=null?r.compCorrect/r.compTotal*100:null)}).ready)out.push(nameOf(r.learner))}catch(e){}});$('v31CN').value=out.join('\n');draw();if(!out.length)$('v31Cnt').textContent='No learner has reached the milestone yet.'};
   $('v31Go').onclick=()=>{const b=build();if(!b.n)return;window.__v19.showPrint(b.html,false,'eBASA_printable.pdf');window.addEventListener('afterprint',()=>{const a=$('tcPrintArea');if(a&&!document.body.classList.contains('tc-printing'))a.innerHTML=''},{once:true})};
   fillPass();$('v31CD').value=new Date().toISOString().slice(0,10);draw()}
- window.__v31={render(name){if(name==='assess'){todoHost();markHost();if(cur)passage(cur);const t=$('v31Todo');if(t&&t.open)todoSync()}if(name==='print')ui()},passage,cleared(){clearMarks(false)},todoSync,qsOf};
+ window.__v31={render(name){if(name==='assess'){todoHost();markHost();if(cur)passage(cur);const t=$('v31Todo');if(t&&t.open)todoSync()}if(name==='print')ui()},passage,cleared(){clearMarks(false)},todoSync,qsOf,getMarks,setMarks,reviewHtml};
  document.addEventListener('DOMContentLoaded',()=>{try{todoHost();markHost()}catch(e){}});
  try{todoHost();markHost();const v=$('tcPassage')&&$('tcPassage').value;passage(pool().find(x=>x.id===v)||null)}catch(e){}
 })();
@@ -5733,6 +5753,7 @@ function buildReport(withLearners){var st=state(),sc=school(),A=LS('ebasaReading
    avgScore:avg(A.map(function(r){return r.score})),avgWpm:avg(A.map(function(r){return r.wpm})),avgComprehension:avg(A.map(function(r){return r.comprehension})),latestLevels:lv},
   topPassages:topList,
   note:'Contains no learner names or codes. Learner ids are one-way scrambled codes.'};
+ if(window.__v35){rep.developer=window.__v35.devData();rep.research=window.__v35.resData();if(withLearners)rep.researchRows=window.__v35.resRows()}
  if(withLearners)rep.learners=L;return rep}
 function reportText(r){var s=r.summary;return'School: '+(r.school.name||'(not set)')+'\nDays used: '+r.evaluation.daysUsed+'\nLearners: '+s.learners+'   Assessments: '+s.assessments+'   Stories finished: '+s.storiesFinished+'\nUsage: '+s.usageSessions+' sessions, '+s.usageMinutes+' minutes, '+s.gamesPlayed+' games\nAverages: score '+(s.avgScore==null?'-':s.avgScore)+'%, speed '+(s.avgWpm==null?'-':s.avgWpm)+' WPM, comprehension '+(s.avgComprehension==null?'-':s.avgComprehension)+'%\nLatest levels: Independent '+s.latestLevels.Independent+', Instructional '+s.latestLevels.Instructional+', Frustration '+s.latestLevels.Frustration}
 function saveFile(name,text){var b=new Blob([text],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
@@ -5761,7 +5782,7 @@ function ensure(){if($('v33Pop'))return;document.head.insertAdjacentHTML('before
  $('v33rCopy').onclick=function(){var js=JSON.stringify(buildReport($('v33rL').checked)),m=$('v33rMsg'),done=function(ok){m.className=ok?'v33msg ok':'v33msg bad';m.innerHTML=ok?'✅ Copied. Paste it in a message to '+contactLine()+'.':'Could not copy. Please use Save report file.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(js).then(function(){done(true)},function(){done(false)});else done(false)};
  $('v33rSave').onclick=function(){var r=buildReport($('v33rL').checked),sc=(r.school.name||'school').replace(/[^A-Za-z0-9]+/g,'_').slice(0,30)||'school';saveFile('eBASA_evaluation_report_'+sc+'_'+today()+'.json',JSON.stringify(r,null,1));var s=load();s.rep=new Date().toISOString();SV(KEY,s);$('v33rMsg').className='v33msg ok';$('v33rMsg').innerHTML='✅ Saved. Now send the file to '+contactLine()+'. You can send it by Messenger, email or Bluetooth.'}}
 function openKey(){ensure();$('v33kIn').value='';$('v33kMsg').textContent='';$('v33kDev').textContent=DEV||'…';try{$('v33Key').showModal()}catch(e){$('v33Key').setAttribute('open','')}}
-function fillRep(){$('v33rTx').textContent=reportText(buildReport(false))+($('v33rL').checked?'\n\nPer-learner lines: '+buildReport(true).learners.length:'')}
+function fillRep(){$('v33rTx').textContent=reportText(buildReport(false))+(window.__v35?'\n\n'+window.__v35.devText():'')+($('v33rL').checked?'\n\nPer-learner lines: '+buildReport(true).learners.length:'')}
 function openRep(){ensure();$('v33rMsg').textContent='';var can=/^https:\/\//.test(ENDPOINT);$('v33rSend').hidden=!can;$('v33rCw').hidden=!can;$('v33rSave').className=can?'':'pri';fillRep();try{$('v33Rep').showModal()}catch(e){$('v33Rep').setAttribute('open','')}}
 function popup(kind){ensure();var st=state(),t=$('v33pt'),sub=$('v33ps'),b=$('v33pb');
  if(kind==='ended'){t.textContent='⏰ Your 1-year e-BASA evaluation has ended';sub.textContent='Thank you for using e-BASA in your classroom!';
@@ -6118,6 +6139,202 @@ boot();document.addEventListener('DOMContentLoaded',boot);
 var td=$('teacherDialog');if(td)new MutationObserver(function(){if(td.open)ensureTab()}).observe(td,{attributes:true,attributeFilter:['open']});
 setTimeout(boot,800);
 window.__v34={rowsFor:rowsFor,sectionsList:sectionsList,summaryOf:summaryOf,summaryText:summaryText,xlsHtml:xlsHtml,parentNote:parentNote,quickAdd:quickAdd,onCheck:onCheck,levelFor:levelFor,nextStory:nextStory,trkAdd:trkAdd,trickyList:trickyList,placeResult:placeResult,placeGen:placeGen,stGen:stGen,streak:streak,wordPools:wordPools,comfort:comfort,applyComfort:applyComfort,renderAuto:renderAuto,getP:getP,pStories:pStories};
+})();
+
+</script>
+<script>
+/* ===== e-BASA v3.5: Monitoring board, reading ladder, next steps, richer exports ===== */
+(function(){
+var APPV='3.5',AK='ebasaReadingAssessmentsV1',MK='ebasaMasterV1',PK='ebasaPeriodV1',SK='ebasaV35SettingsV1';
+var $=function(i){return document.getElementById(i)};
+var LS=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+var SV=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var nrm=function(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ')};
+var gnum=function(s){return Number(String(s==null?'':s).replace(/\D/g,'').slice(0,1))||0};
+var recs=function(){var a=LS(AK,[]);return Array.isArray(a)?a.filter(function(r){return r&&r.learner}):[]};
+var master=function(){var a=LS(MK,[]);return Array.isArray(a)?a:[]};
+var cfg=function(){var c=LS(SK,{});return{n:Math.max(1,Math.min(12,Number(c.n)||3))}};
+var RANK={Independent:3,Instructional:2,Frustration:1},BYR=['','Frustration','Instructional','Independent'];
+var SHORT={Independent:'Ind',Instructional:'Inst',Frustration:'Frust'};
+function wordLv(r){if(r.score!=null&&!isNaN(r.score)){var s=Number(r.score);return s>=97?'Independent':s>=90?'Instructional':'Frustration'}return RANK[r.level]?r.level:null}
+function compLv(r){if(r.comprehension==null||isNaN(r.comprehension))return null;var c=Number(r.comprehension);return c>=80?'Independent':c>=59?'Instructional':'Frustration'}
+function profile(r){var a=wordLv(r),b=compLv(r);if(!a)return b;if(!b)return a;return RANK[a]<=RANK[b]?a:b}
+function sortKey(r){return String(r.date||'')+'|'+String(r.savedAt||'')}
+function byTime(a,b){return sortKey(a)<sortKey(b)?-1:sortKey(a)>sortKey(b)?1:0}
+function sourceOf(r){var id=String(r.passageId||'');if(/^philiri/i.test(id))return'Phil-IRI';if(/bulig/i.test(id))return'BULIG';if(id)return'e-BASA';return r.passage?'Typed':''}
+function marksText(r){return(r.marks||[]).filter(function(m){return m.k!=='stop'}).map(function(m){return(m.w||'#'+(m.i+1))+'('+(m.k==='self'?'S':m.n)+')'}).join('; ')}
+function langOf(r){var id=String(r.passageId||'');if(/-fil-/i.test(id))return'Filipino';return id?'English':''}
+/* ---------- learners ---------- */
+function build(){
+  var M=master(),idx={};
+  var L=M.map(function(m){var o={name:m.name||'',code:m.code||'',lrn:m.lrn||'',section:m.section||'',inMaster:true,enrolled:gnum(m.grade),recs:[]};[m.code,m.name,m.lrn].filter(Boolean).forEach(function(k){idx[nrm(k)]=o});return o});
+  recs().forEach(function(r){var o=idx[nrm(r.learner)];if(!o){var mm=/^g(\d)/i.exec(String(r.learner).trim());o={name:'',code:String(r.learner).trim(),lrn:'',section:'',inMaster:false,enrolled:r.enrolledGrade?gnum(r.enrolledGrade):(mm?+mm[1]:0),recs:[]};idx[nrm(r.learner)]=o;L.push(o)}o.recs.push(r)});
+  L.forEach(function(o){o.recs.sort(byTime);analyse(o)});
+  return L}
+function analyse(o){
+  var N=cfg().n,R=o.recs;o.pre=R.filter(function(r){return r.stage==='Pre-test'})[0]||null;
+  var postA=R.filter(function(r){return r.stage==='Post-test'});o.post=postA.length?postA[postA.length-1]:null;
+  o.ints=R.filter(function(r){return r.stage==='Intervention'});o.lastInt=o.ints.length?o.ints[o.ints.length-1]:null;
+  var lad={};R.forEach(function(r){var g=gnum(r.grade);if(g)lad[g]=r});o.ladder=lad;
+  var gs=Object.keys(lad).map(Number).sort(function(a,b){return a-b});o.gs=gs;
+  var ind=0,inst=0;gs.forEach(function(g){var p=profile(lad[g]);if(p==='Independent')ind=g;if(p==='Independent'||p==='Instructional')inst=g});
+  o.indG=ind;o.instG=inst;
+  var fr=gs.filter(function(g){return profile(lad[g])==='Frustration'&&g>inst})[0]||0;o.frG=fr;
+  var E=o.enrolled,n=inst+1;
+  var step={stage:'',hint:'',grade:0,st:'',k:'todo'};
+  if(!R.length){step.stage='Do Pre-test';step.st='Pre-test';step.grade=E||0;step.k='todo';step.cat='nopre'}
+  else{
+    var last=R[R.length-1],lg=gnum(last.grade);
+    var settled=false;
+    if(!inst){var mn=gs[0];if(mn>1){step.hint='Try an easier passage: Grade '+(mn-1);step.grade=mn-1}else{step.hint='Needs intensive support (Grade 1 is still Frustration)';step.grade=1}step.k='help'}
+    else if(fr){settled=true;step.hint='Level found: '+(ind?'Independent G'+ind+', ':'')+'Instructional G'+inst+', Frustration G'+fr;step.grade=inst}
+    else if(ind===inst&&inst<6){var lab=n<=E?'Move up: try Grade '+n:(inst>=E?'Optional challenge: try Grade '+n:'Try Grade '+n);step.hint=lab;step.grade=n;step.k='try'}
+    else if(inst===6&&ind===6){settled=true;step.hint='Reads Independent at Grade 6';step.grade=6}
+    else{settled=true;step.hint=(gs.length>1?'Level found: practice':'Practice')+' at Grade '+inst+' (Instructional)';step.grade=inst}
+    o.settled=settled;
+    var meets=E&&ind>=E;
+    if(o.post){step.stage='Post-test done';step.k='done';step.st='';step.cat='post'}
+    else if(!o.pre){step.stage='Missing Pre-test';step.st='Pre-test';step.k='todo';step.cat='nopre'}
+    else if(!settled&&!meets){step.stage=(last.stage==='Pre-test'?'Pre-test':'Intervention')+': check another level';step.st=last.stage==='Post-test'?'Post-test':last.stage;step.k=step.k==='help'?'help':'try';step.cat='place'}
+    else if(meets){step.stage='Meets grade level';step.k='ok';step.st='Post-test';step.cat='meets'}
+    else if(o.ints.length>=N){step.stage='Ready for Post-test';step.st='Post-test';step.k='ready';step.cat='ready'}
+    else{step.stage='Intervention '+o.ints.length+' of '+N;step.st='Intervention';step.k='int';step.cat='int'}
+    if(meets&&!settled&&ind<6){step.hint='Optional challenge: try Grade '+(ind+1);step.grade=ind+1}
+    if(!step.st)step.st=last.stage;
+  }
+  o.step=step;
+  /* change is only measured on the same passage grade as the Pre-test, so results on easier or harder passages are never compared */
+  var base=o.pre,cmp=null;if(base){var same=R.filter(function(r){return r!==base&&r.stage!=='Pre-test'&&gnum(r.grade)===gnum(base.grade)&&r.score!=null});cmp=same.filter(function(r){return r.stage==='Post-test'}).pop()||same.pop()||null}
+  o.cmp=cmp;o.gain=(base&&cmp&&base.score!=null)?Math.round((cmp.score-base.score)*10)/10:null;
+  o.moved=(base&&cmp)?(RANK[profile(cmp)]||0)-(RANK[profile(base)]||0):0;o.gMoved=0}
+/* ---------- board ---------- */
+var F={g:'0',sec:'',per:'',show:''};
+function cell(r){if(!r)return'<span class="v35-none">—</span>';var p=profile(r),sc=r.score==null?'':Math.round(r.score)+'%';return'<span class="v35-c v35-'+(p||'x')+'" title="'+esc((r.passage||'')+' · '+(r.date||'')+' · word '+(wordLv(r)||'?')+(compLv(r)?' · comprehension '+compLv(r):''))+'"><b>'+sc+'</b> <small>G'+gnum(r.grade)+'</small></span>'}
+function filt(L){return L.filter(function(o){if(F.g!=='0'&&String(o.enrolled)!==F.g)return false;if(F.sec&&o.section!==F.sec)return false;
+  if(F.per){var hit=o.recs.some(function(r){return r.period===F.per});if(!hit&&o.recs.length)return false}
+  var c=o.step.cat;if(F.show==='nopre')return c==='nopre';if(F.show==='int')return c==='int'||c==='place';if(F.show==='ready')return c==='ready'||c==='meets';if(F.show==='post')return c==='post';if(F.show==='help')return o.step.k==='help'||(o.recs.length&&profile(o.recs[o.recs.length-1])==='Frustration'&&!o.settled);return true})}
+function ladderHtml(o){if(!o.gs.length)return'<span class="v35-none">—</span>';return o.gs.map(function(g){var p=profile(o.ladder[g]);return'<span class="v35-lad v35-'+p+'" title="Grade '+g+' passage: '+p+'">G'+g+' '+SHORT[p]+'</span>'}).join('')}
+function nameOf(o){return o.name?esc(o.name)+(o.code?' <small>'+esc(o.code)+'</small>':''):esc(o.code)+(o.inMaster?'':' <small class="v35-nm" title="Not in the Learners list">add to Learners</small>')}
+function render(){
+  var P=$('tcPanel-monitor');if(!P)return;var all=build(),secs={},grs={};all.forEach(function(o){if(o.section)secs[o.section]=1;if(o.enrolled)grs[o.enrolled]=1});
+  var L=filt(all);L.sort(function(a,b){return (a.enrolled||9)-(b.enrolled||9)||String(a.section).localeCompare(b.section)||String(a.name||a.code).localeCompare(String(b.name||b.code))});
+  var tot=L.length,pre=L.filter(function(o){return o.pre}).length,intv=L.filter(function(o){return o.ints.length}).length,post=L.filter(function(o){return o.post}).length,ready=L.filter(function(o){return o.step.cat==='ready'}).length,help=L.filter(function(o){return o.step.k==='help'}).length,met=L.filter(function(o){return o.step.cat==='meets'}).length;
+  var pct=function(n){return tot?Math.round(n/tot*100):0};
+  var h='<div class="v35-card"><h3>🗂️ Monitoring <small>who has done the Pre-test, Intervention and Post-test, at a glance</small></h3>'
+   +'<div class="v35-row"><label>Enrolled grade<select id="v35G"><option value="0">All grades</option>'+[1,2,3,4,5,6].map(function(g){return'<option value="'+g+'"'+(F.g==g?' selected':'')+'>Grade '+g+(grs[g]?'':' (none)')+'</option>'}).join('')+'</select></label>'
+   +'<label>Section<select id="v35S"><option value="">All</option>'+Object.keys(secs).sort().map(function(s){return'<option'+(F.sec===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></label>'
+   +'<label>Period<select id="v35P"><option value="">All</option>'+['BOSY','MOSY','EOSY','MON'].map(function(p){return'<option value="'+p+'"'+(F.per===p?' selected':'')+'>'+(p==='MON'?'Monitoring':p)+'</option>'}).join('')+'</select></label>'
+   +'<label>Show<select id="v35W">'+[['','Everyone'],['nopre','Needs Pre-test'],['int','In intervention'],['ready','Ready for Post-test / meets level'],['post','Post-test done'],['help','Needs support']].map(function(x){return'<option value="'+x[0]+'"'+(F.show===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'
+   +'<label>Interventions before Post-test<input id="v35N" type="number" min="1" max="12" value="'+cfg().n+'" style="width:60px"></label></div>'
+   +'<div class="v35-kpis"><div><b>'+pre+'/'+tot+'</b><span>Pre-test ('+pct(pre)+'%)</span></div><div><b>'+intv+'/'+tot+'</b><span>In intervention ('+pct(intv)+'%)</span></div><div><b>'+post+'/'+tot+'</b><span>Post-test ('+pct(post)+'%)</span></div><div class="g"><b>'+(ready+met)+'</b><span>ready / meets level</span></div><div class="r"><b>'+help+'</b><span>need support</span></div></div>';
+  if(!all.length)h+='<p class="v35-hint">No learners or records yet. Add your class under <b>Learners</b> and save assessments in <b>Assess a Learner</b>.</p>';
+  else{h+='<div class="v35-wrap"><table class="v35-t"><thead><tr><th>Learner</th><th>Grade</th><th>Pre-test</th><th>Intervention</th><th>Post-test</th><th>Change</th><th>Reading ladder</th><th>Next step</th><th></th></tr></thead><tbody>';
+   var lastG=null;L.forEach(function(o,i){if(F.g==='0'&&o.enrolled!==lastG){lastG=o.enrolled;var grp=L.filter(function(x){return x.enrolled===o.enrolled}),gp=grp.filter(function(x){return x.pre}).length,gi=grp.filter(function(x){return x.ints.length}).length,gq=grp.filter(function(x){return x.post}).length;h+='<tr class="v35-g"><td colspan="9">'+(o.enrolled?'Grade '+o.enrolled:'Grade not set')+' · '+grp.length+' learners · Pre '+gp+' · Intervention '+gi+' · Post '+gq+'</td></tr>'}
+    var ch=o.gain==null?'<span class="v35-none" title="Change is measured only on the same passage grade as the Pre-test">—</span>':'<b class="'+(o.gain>0?'up':o.gain<0?'dn':'')+'">'+(o.gain>0?'+':'')+o.gain+'</b>'+(o.moved>0?' ▲':o.moved<0?' ▼':'')+(o.cmp?' <small>on G'+gnum(o.cmp.grade)+'</small>':'');
+    var ints=o.ints.length?cell(o.lastInt)+' <small>×'+o.ints.length+'</small>':'<span class="v35-none">—</span>';
+    h+='<tr><td>'+nameOf(o)+'</td><td>'+(o.enrolled?'G'+o.enrolled:'?')+(o.section?' <small>'+esc(o.section)+'</small>':'')+'</td><td>'+cell(o.pre)+'</td><td>'+ints+'</td><td>'+cell(o.post)+'</td><td>'+ch+'</td><td>'+ladderHtml(o)+'</td><td><span class="v35-n v35-k-'+o.step.k+'">'+esc(o.step.stage||o.step.hint)+'</span>'+(o.step.stage&&o.step.hint?'<small class="v35-h">'+esc(o.step.hint)+'</small>':'')+'</td><td>'+(o.step.st&&o.step.k!=='done'?'<button type="button" class="secondary v35-go" data-i="'+all.indexOf(o)+'">Assess</button>':'')+'</td></tr>'});
+   h+='</tbody></table></div>'}
+  h+='<div class="v35-legend"><span class="v35-c v35-Independent">Independent</span> <span class="v35-c v35-Instructional">Instructional</span> <span class="v35-c v35-Frustration">Frustration</span> Each cell shows the score and the <b>passage grade</b> (G1 = a Grade 1 passage). The level is the lower of word reading and comprehension. The <b>reading ladder</b> shows the latest result at each passage grade, so a learner who is Independent at Grade 4 and Frustration at Grade 5 stays at Grade 4.</div>'
+   +'<div class="v35-actions"><button type="button" id="v35Print" class="secondary">🖨️ Print board</button><button type="button" id="v35Csv" class="secondary">⬇ Monitoring CSV</button><button type="button" id="v35Res" class="secondary">🔬 Research data (anonymous CSV)</button><button type="button" id="v35Dev" class="secondary">🧰 Developer data pack (no names)</button></div><div id="v35Msg" class="v35-hint" aria-live="polite"></div></div>';
+  P.innerHTML=h;P._all=all;
+  var re=function(){render()};
+  $('v35G').onchange=function(){F.g=this.value;re()};$('v35S').onchange=function(){F.sec=this.value;re()};$('v35P').onchange=function(){F.per=this.value;re()};$('v35W').onchange=function(){F.show=this.value;re()};
+  $('v35N').onchange=function(){SV(SK,{n:Math.max(1,Math.min(12,Number(this.value)||3))});re()};
+  P.querySelectorAll('.v35-go').forEach(function(b){b.onclick=function(){go(all[+b.dataset.i])}});
+  $('v35Print').onclick=function(){printBoard(L)};$('v35Csv').onclick=function(){monCsv(L)};$('v35Res').onclick=researchCsv;$('v35Dev').onclick=devPack}
+function fire(el,ev){el.dispatchEvent(new Event(ev,{bubbles:true}))}
+function go(o){var b=document.querySelector('#teacherDialog [data-tab="assess"]');if(b)b.click();setTimeout(function(){var g=$('tcGrade'),s=$('tcStage'),l=$('tcLearner');if(!g||!s||!l)return;var pg=o.step.grade||o.enrolled||4;g.value='Grade '+pg;fire(g,'change');s.value=o.step.st||'Pre-test';fire(s,'change');l.value=o.code||o.name;fire(l,'input');l.focus()},250)}
+function msg(t){var m=$('v35Msg');if(m)m.textContent=t}
+/* ---------- downloads ---------- */
+function csvc(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+function dl(name,text,mime){var b=new Blob(['﻿'+text],{type:mime||'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},500)}
+function sch(){try{return window.__v21?window.__v21.school():{}}catch(e){return{}}}
+function monCsv(L){var head=['Learner','Code','LRN','Enrolled grade','Section','Pre-test score %','Pre-test passage grade','Pre-test profile','Interventions done','Latest intervention score %','Latest intervention passage grade','Latest intervention profile','Post-test score %','Post-test passage grade','Post-test profile','Change in score (points)','Profile levels moved','Independent up to passage grade','Instructional up to passage grade','Frustration at passage grade','Next step','Hint','Exported'];
+  var rows=L.map(function(o){var s=function(r){return r&&r.score!=null?Math.round(r.score*10)/10:''},g=function(r){return r?gnum(r.grade):''},p=function(r){return r?profile(r)||'':''};return[o.name,o.code,o.lrn,o.enrolled||'',o.section,s(o.pre),g(o.pre),p(o.pre),o.ints.length,s(o.lastInt),g(o.lastInt),p(o.lastInt),s(o.post),g(o.post),p(o.post),o.gain==null?'':o.gain,o.moved||0,o.indG||'',o.instG||'',o.frG||'',o.step.stage,o.step.hint,new Date().toISOString().slice(0,10)]});
+  dl('eBASA_monitoring_board.csv',[head].concat(rows).map(function(r){return r.map(csvc).join(',')}).join('\r\n'));msg('Monitoring CSV saved ('+rows.length+' learners).')}
+function printBoard(L){var v=window.__v19;if(!v||!v.showPrint){window.print();return}
+  var h='<table style="width:100%;border-collapse:collapse;font-size:9pt"><tr style="background:#eaf1fc">'+['Learner','Grade','Pre-test','Intervention','Post-test','Change','Next step'].map(function(x){return'<th style="border:1px solid #999;padding:3px;text-align:left">'+x+'</th>'}).join('')+'</tr>'+L.map(function(o){var c=function(r){return r?(r.score==null?'':Math.round(r.score)+'%')+' G'+gnum(r.grade)+' '+(SHORT[profile(r)]||''):'—'};return'<tr>'+[(o.name||o.code)+(o.name&&o.code?' ('+o.code+')':''),o.enrolled?'G'+o.enrolled:'',c(o.pre),o.ints.length?c(o.lastInt)+' ×'+o.ints.length:'—',c(o.post),o.gain==null?'—':(o.gain>0?'+':'')+o.gain,(o.step.stage||'')+(o.step.hint?' · '+o.step.hint:'')].map(function(x){return'<td style="border:1px solid #999;padding:3px">'+esc(x)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+  v.showPrint(v.docHtml?v.docHtml('Reading Monitoring Board','Pre-test · Intervention · Post-test',h):h,false,'eBASA_monitoring_board')}
+/* pseudonym: one-way, school-salted */
+function hash(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function pid(o){return'L-'+hash((sch().name||'x').toLowerCase()+'|'+nrm(o.code||o.name)).slice(0,7)}
+function activity(){var G=LS('ebasaLearnerProgressV1',[]),U=LS('ebasaUsageV1',[]),by={};
+  (Array.isArray(G)?G:[]).forEach(function(r){if(!r||!r.learner)return;var o=by[nrm(r.learner)]=by[nrm(r.learner)]||{st:0,min:0,ses:0,games:0};o.st++});
+  (Array.isArray(U)?U:[]).forEach(function(r){if(!r||!r.learner)return;var o=by[nrm(r.learner)]=by[nrm(r.learner)]||{st:0,min:0,ses:0,games:0};o.ses++;o.min+=(r.seconds||0)/60;o.games+=r.games||0});return by}
+var MT=[['mispronunciation','Mispronunciation'],['omission','Omission'],['substitution','Substitution'],['insertion','Insertion'],['repetition','Repetition'],['transposition','Transposition'],['reversal','Reversal']];
+function researchCsv(){var all=build(),act=activity();
+  var head=['Pseudonym ID','Enrolled grade','Section','Record #','Date','Month','Period','Stage','Passage grade','Grade gap (passage − enrolled)','Passage ID','Passage source','Language','Words','Seconds','Words per minute','Speed level','Oral reading score %','Word reading level','Comprehension %','Comprehension level','Profile (lower of the two)','Total miscues','Self-corrections'].concat(MT.map(function(m){return m[1]})).concat(['Attempt # at this passage','Attempt # at this stage','Pre-test score % (learner)','Change vs Pre-test (points)','Days since Pre-test','Interventions done before this record','Learner stories finished','Learner minutes in app','Learner game plays','App version','Miscued words (type)']);
+  var rows=[];all.forEach(function(o){var a=act[nrm(o.code)]||act[nrm(o.name)]||{st:0,min:0,games:0},seenP={},seenS={},ni=0,id=pid(o);
+    o.recs.forEach(function(r,i){var pk=r.passageId||r.passage||'',sk=r.stage;seenP[pk]=(seenP[pk]||0)+1;seenS[sk]=(seenS[sk]||0)+1;var pre=o.pre;var gap=(o.enrolled&&gnum(r.grade))?gnum(r.grade)-o.enrolled:'';
+      var days=(pre&&r.date&&pre.date)?Math.round((Date.parse(r.date)-Date.parse(pre.date))/864e5):'';
+      rows.push([id,o.enrolled||'',o.section,i+1,r.date||'',String(r.date||'').slice(0,7),r.period||'',r.stage||'',gnum(r.grade)||'',gap,r.passageId||'',sourceOf(r),langOf(r),r.words==null?'':r.words,r.seconds==null?'':r.seconds,r.wpm==null?'':Math.round(r.wpm),r.speedLevel||'',r.score==null?'':Math.round(r.score*10)/10,wordLv(r)||'',r.comprehension==null?'':Math.round(r.comprehension*10)/10,compLv(r)||'',profile(r)||'',r.totalMiscues==null?'':r.totalMiscues,r.selfCorrections==null?'':r.selfCorrections].concat(MT.map(function(m){return r.miscues?(r.miscues[m[0]]||0):''})).concat([seenP[pk],seenS[sk],pre&&pre.score!=null?Math.round(pre.score*10)/10:'',(pre&&pre!==r&&pre.score!=null&&r.score!=null&&gnum(r.grade)===gnum(pre.grade))?Math.round((r.score-pre.score)*10)/10:'',pre&&pre!==r?days:'',ni,a.st,Math.round(a.min||0),a.games||0,APPV,marksText(r)]));
+      if(r.stage==='Intervention')ni++})});
+  dl('eBASA_research_data_anonymous.csv',[head].concat(rows).map(function(r){return r.map(csvc).join(',')}).join('\r\n'));msg('Research CSV saved: '+rows.length+' records, learners shown only as scrambled IDs (no names, no LRN, no codes).')}
+function devData(){var A=recs(),M=master(),G=LS('ebasaLearnerProgressV1',[]),U=LS('ebasaUsageV1',[]),all=build();
+  var cnt=function(f){var o={};A.forEach(function(r){var k=f(r)||'(none)';o[k]=(o[k]||0)+1});return o};
+  var top={};(Array.isArray(G)?G:[]).forEach(function(r){if(r&&r.passage)top[r.passage]=(top[r.passage]||0)+1});
+  var store={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^ebasa/i.test(k))store[k]=(localStorage.getItem(k)||'').length}}catch(e){}
+  var q={noStage:A.filter(function(r){return!r.stage}).length,noPeriod:A.filter(function(r){return!r.period}).length,codesNotInMaster:all.filter(function(o){return!o.inMaster}).length,noEnrolledGrade:all.filter(function(o){return!o.enrolled}).length,noTime:A.filter(function(r){return!r.seconds}).length,noComprehension:A.filter(function(r){return r.compTotal==null}).length,gradeGapOver2:A.filter(function(r){var o=all.filter(function(x){return x.recs.indexOf(r)>=0})[0];return o&&o.enrolled&&Math.abs(gnum(r.grade)-o.enrolled)>2}).length};
+  var mis={};MT.forEach(function(m){mis[m[0]]=A.reduce(function(a,r){return a+(r.miscues?(r.miscues[m[0]]||0):0)},0)});
+  var d={format:'eBASA-developer-pack',formatVersion:1,app:APPV,created:new Date().toISOString(),
+   device:{userAgent:navigator.userAgent,platform:navigator.platform||'',language:navigator.language,screen:screen.width+'x'+screen.height,pixelRatio:window.devicePixelRatio||1,installed:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),online:navigator.onLine,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')},
+   school:{name:sch().name||'',district:sch().district||'',division:sch().division||''},
+   totals:{learnersInMaster:M.length,learnersWithRecords:all.filter(function(o){return o.recs.length}).length,assessments:A.length,storiesFinished:Array.isArray(G)?G.length:0,usageSessions:Array.isArray(U)?U.length:0,usageMinutes:Math.round((Array.isArray(U)?U:[]).reduce(function(a,r){return a+(r.seconds||0)},0)/60),gamesPlayed:(Array.isArray(U)?U:[]).reduce(function(a,r){return a+(r.games||0)},0)},
+   assessmentsBy:{stage:cnt(function(r){return r.stage}),period:cnt(function(r){return r.period}),passageGrade:cnt(function(r){return gnum(r.grade)}),source:cnt(sourceOf),profile:cnt(profile),month:cnt(function(r){return String(r.date||'').slice(0,7)})},
+   learnerSteps:all.reduce(function(o,x){var k=x.step.cat||x.step.k;o[k]=(o[k]||0)+1;return o},{}),
+   miscueTotals:mis,dataQuality:q,topStoriesRead:Object.keys(top).map(function(k){return{passage:k,reads:top[k]}}).sort(function(a,b){return b.reads-a.reads}).slice(0,40),
+   storageBytesByKey:store,note:'No learner names, codes or LRNs are included.'};
+  d.researchSummary=resData();return d}
+function devPack(){dl('eBASA_developer_pack.json',JSON.stringify(devData(),null,2),'application/json');msg('Developer pack saved (no names, codes or LRNs).')}
+function devText(){var d=devData(),t=d.totals,q=d.dataQuality,r=d.researchSummary;return'DEVELOPER DATA (sent with this report, no names or codes)\nApp '+d.app+' · '+d.device.platform+' · screen '+d.device.screen+' · '+(d.device.installed?'installed':'in browser')+' · '+d.device.tz+'\nLearners in list '+t.learnersInMaster+' · assessments '+t.assessments+' · stories read '+t.storiesFinished+'\nData checks: no stage '+q.noStage+', no period '+q.noPeriod+', codes not in list '+q.codesNotInMaster+', no time '+q.noTime+', no comprehension '+q.noComprehension+'\nRESEARCH SUMMARY: '+(r.pairs?r.pairs+' learners with Pre and later results · mean '+r.preMean+'% → '+r.postMean+'% · gain '+(r.gain>0?'+':'')+r.gain+' · effect size d = '+(r.d==null?"-":r.d):'not enough Pre-test and later results yet')}
+
+
+/* ---------- research ---------- */
+function mean(a){a=a.filter(function(x){return x!=null&&!isNaN(x)});return a.length?a.reduce(function(p,c){return p+c},0)/a.length:null}
+function sd(a){var m=mean(a);if(a.length<2)return null;return Math.sqrt(a.reduce(function(p,c){return p+(c-m)*(c-m)},0)/(a.length-1))}
+function r1(x){return x==null?null:Math.round(x*10)/10}
+function r2(x){return x==null?null:Math.round(x*100)/100}
+function resData(gr){var all=build();if(gr&&gr!=='0')all=all.filter(function(o){return String(o.enrolled)===String(gr)});
+  var P=all.filter(function(o){return o.pre&&o.cmp&&o.pre.score!=null&&o.cmp.score!=null});
+  var pre=P.map(function(o){return o.pre.score}),post=P.map(function(o){return o.cmp.score}),df=P.map(function(o){return o.cmp.score-o.pre.score});
+  var m=mean(df),s=sd(df),n=df.length,t=(s&&n>1)?m/(s/Math.sqrt(n)):null,d=s?m/s:null;
+  var L=['Independent','Instructional','Frustration'],mat={};L.forEach(function(a){mat[a]={};L.forEach(function(b){mat[a][b]=0})});P.forEach(function(o){var a=profile(o.pre),b=profile(o.cmp);if(mat[a]&&mat[a][b]!=null)mat[a][b]++});
+  var byG={};P.forEach(function(o){var g=o.enrolled||0;(byG[g]=byG[g]||[]).push(o)});
+  var grades=Object.keys(byG).sort().map(function(g){var A=byG[g],x=A.map(function(o){return o.pre.score}),y=A.map(function(o){return o.cmp.score}),dd=A.map(function(o){return o.cmp.score-o.pre.score}),ss=sd(dd);return{grade:+g,n:A.length,pre:r1(mean(x)),post:r1(mean(y)),gain:r1(mean(dd)),d:ss?r2(mean(dd)/ss):null,improved:dd.filter(function(v){return v>0}).length}});
+  var dose={};P.forEach(function(o){var k=Math.min(o.ints.length,4);(dose[k]=dose[k]||[]).push(o.cmp.score-o.pre.score)});
+  var dosage=Object.keys(dose).sort().map(function(k){return{interventions:k==4?'4+':k,n:dose[k].length,gain:r1(mean(dose[k]))}});
+  var bins=[[0,60],[60,70],[70,80],[80,90],[90,97],[97,101]].map(function(b){return{label:b[0]+(b[1]>100?'–100':'–'+(b[1]-1)),pre:pre.filter(function(v){return v>=b[0]&&v<b[1]}).length,post:post.filter(function(v){return v>=b[0]&&v<b[1]}).length}});
+  var mis=MT.map(function(k){return{type:k[1],pre:P.reduce(function(a,o){return a+(o.pre.miscues?(o.pre.miscues[k[0]]||0):0)},0),post:P.reduce(function(a,o){return a+(o.cmp.miscues?(o.cmp.miscues[k[0]]||0):0)},0)}});
+  return{n:all.length,pairs:n,coverage:{pre:all.filter(function(o){return o.pre}).length,intervention:all.filter(function(o){return o.ints.length}).length,post:all.filter(function(o){return o.post}).length},preMean:r1(mean(pre)),postMean:r1(mean(post)),gain:r1(m),sd:r2(s),t:r2(t),d:r2(d),improved:df.filter(function(v){return v>0}).length,same:df.filter(function(v){return v===0}).length,declined:df.filter(function(v){return v<0}).length,milestone:post.filter(function(v){return v>=97}).length,wpmPre:r1(mean(P.map(function(o){return o.pre.wpm}))),wpmPost:r1(mean(P.map(function(o){return o.cmp.wpm}))),compPre:r1(mean(P.map(function(o){return o.pre.comprehension}))),compPost:r1(mean(P.map(function(o){return o.cmp.comprehension}))),matrix:mat,byGrade:grades,dosage:dosage,bins:bins,miscues:mis,note:'Pairs use the first Pre-test and the latest Post-test (or last check) on the same passage grade.'}}
+function resRows(){var out=[],act=activity();build().forEach(function(o){var id=pid(o);o.recs.forEach(function(r,i){out.push([id,o.enrolled||0,gnum(r.grade),r.stage,r.period||'',r.date||'',r.score==null?null:r1(r.score),r.wpm==null?null:Math.round(r.wpm),r.comprehension==null?null:Math.round(r.comprehension),profile(r)||'',r.totalMiscues==null?null:r.totalMiscues,r.selfCorrections==null?null:r.selfCorrections,i+1])})});return{columns:['id','enrolledGrade','passageGrade','stage','period','date','score','wpm','comprehension','profile','miscues','selfCorrections','recordNo'],rows:out}}
+function bar(v,max,cls){return'<div class="v35-bar"><i class="'+cls+'" style="width:'+(max?Math.round(v/max*100):0)+'%"></i><span>'+v+'</span></div>'}
+function renderResDash(){var P=$('tcPanel-research');if(!P)return;var box=$('v35ResBox');if(!box){box=document.createElement('div');box.id='v35ResBox';box.className='tc-card';P.insertBefore(box,P.firstChild)}
+  var sel=$('rsGrade'),g=sel&&sel.value?String(gnum(sel.value)):'0',R=resData(g);
+  var h='<h3>📡 Research monitoring <small>Pre-test → latest result, same passage grade</small></h3>';
+  if(!R.n){box.innerHTML=h+'<p class="v35-hint">No learners yet.</p>';return}
+  h+='<div class="v35-kpis"><div><b>'+R.coverage.pre+'/'+R.n+'</b><span>Pre-test</span></div><div><b>'+R.coverage.intervention+'/'+R.n+'</b><span>Intervention</span></div><div><b>'+R.coverage.post+'/'+R.n+'</b><span>Post-test</span></div><div><b>'+R.pairs+'</b><span>pairs analysed</span></div></div>';
+  if(!R.pairs){box.innerHTML=h+'<p class="v35-hint">Not enough pairs yet. A pair is a Pre-test and a later result (Intervention or Post-test) on the <b>same passage grade</b>.</p>'+tools();wire();return}
+  h+='<div class="v35-kpis"><div class="g"><b>'+R.preMean+'% → '+R.postMean+'%</b><span>mean oral reading score</span></div><div class="'+(R.gain>=0?'g':'r')+'"><b>'+(R.gain>0?'+':'')+R.gain+'</b><span>mean gain (points)</span></div><div><b>'+(R.d==null?'–':R.d)+'</b><span>effect size d <small>'+(R.d==null?'':Math.abs(R.d)>=.8?'large':Math.abs(R.d)>=.5?'medium':Math.abs(R.d)>=.2?'small':'very small')+'</small></span></div><div><b>'+R.improved+' / '+R.same+' / '+R.declined+'</b><span>improved / same / declined</span></div><div><b>'+R.milestone+'</b><span>reached 97%+</span></div></div>';
+  h+='<div class="v35-two"><div><h4>Score distribution</h4>'+R.bins.map(function(b){var mx=Math.max.apply(null,R.bins.map(function(x){return Math.max(x.pre,x.post)}))||1;return'<div class="v35-bl"><span>'+b.label+'%</span><div>'+bar(b.pre,mx,'pre')+bar(b.post,mx,'post')+'</div></div>'}).join('')+'<div class="v35-hint"><i class="v35-sw pre"></i> Pre-test <i class="v35-sw post"></i> Latest</div></div>';
+  var L=['Independent','Instructional','Frustration'];h+='<div><h4>Level movement (rows: Pre-test, columns: latest)</h4><table class="v35-mx"><tr><th></th>'+L.map(function(x){return'<th class="v35-'+x+'">'+SHORT[x]+'</th>'}).join('')+'</tr>'+L.map(function(a){return'<tr><th class="v35-'+a+'">'+SHORT[a]+'</th>'+L.map(function(b){var v=R.matrix[a][b],up=RANK[b]>RANK[a],dn=RANK[b]<RANK[a];return'<td class="'+(v?(up?'up':dn?'dn':'eq'):'')+'">'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table><h4>Other measures (mean)</h4><table class="v35-mx"><tr><th></th><th>Pre</th><th>Latest</th></tr><tr><th>Speed (wpm)</th><td>'+(R.wpmPre==null?'–':R.wpmPre)+'</td><td>'+(R.wpmPost==null?'–':R.wpmPost)+'</td></tr><tr><th>Comprehension %</th><td>'+(R.compPre==null?'–':R.compPre)+'</td><td>'+(R.compPost==null?'–':R.compPost)+'</td></tr></table></div></div>';
+  h+='<div class="v35-two"><div><h4>By enrolled grade</h4><table class="v35-mx"><tr><th>Grade</th><th>n</th><th>Pre</th><th>Latest</th><th>Gain</th><th>d</th></tr>'+R.byGrade.map(function(x){return'<tr><th>'+(x.grade||'?')+'</th><td>'+x.n+'</td><td>'+x.pre+'</td><td>'+x.post+'</td><td class="'+(x.gain>=0?'up':'dn')+'">'+(x.gain>0?'+':'')+x.gain+'</td><td>'+(x.d==null?'–':x.d)+'</td></tr>'}).join('')+'</table></div><div><h4>Gain by number of interventions</h4><table class="v35-mx"><tr><th>Interventions</th><th>n</th><th>Mean gain</th></tr>'+R.dosage.map(function(x){return'<tr><th>'+x.interventions+'</th><td>'+x.n+'</td><td class="'+(x.gain>=0?'up':'dn')+'">'+(x.gain>0?'+':'')+x.gain+'</td></tr>'}).join('')+'</table></div></div>';
+  var mx=Math.max.apply(null,R.miscues.map(function(x){return Math.max(x.pre,x.post)}))||1;
+  h+='<h4>Miscues by type (all pairs)</h4>'+R.miscues.map(function(x){return'<div class="v35-bl"><span>'+x.type+'</span><div>'+bar(x.pre,mx,'pre')+bar(x.post,mx,'post')+'</div></div>'}).join('')+'<p class="v35-hint">'+esc(R.note)+' The change shown is measured change, not proof that e-BASA caused it. Small groups give uncertain results.</p>'+tools();box.innerHTML=h;wire()}
+function tools(){return'<div class="v35-actions"><button type="button" id="v35rR" class="secondary">⬇ Research data (anonymous CSV)</button><button type="button" id="v35rD" class="secondary">🧰 Developer data pack</button></div>'}
+function wire(){var a=$('v35rR'),b=$('v35rD');if(a)a.onclick=researchCsv;if(b)b.onclick=devPack}
+
+/* ---------- helpers for the rest of the app ---------- */
+function enrolledOf(code){var k=nrm(code),m=master().filter(function(x){return nrm(x.code)===k||nrm(x.name)===k||nrm(x.lrn)===k})[0];if(m&&gnum(m.grade))return{grade:gnum(m.grade),section:m.section||''};var mm=/^g(\d)/i.exec(String(code).trim());return mm?{grade:+mm[1],section:''}:{grade:0,section:''}}
+function ensureTab(){var dlg=$('teacherDialog');if(!dlg||$('v35Tab'))return;var nav=dlg.querySelector('.tc-tabs'),rec=nav&&nav.querySelector('[data-tab="records"]');if(!nav||!rec)return;
+  var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.dataset.tab='monitor';b.id='v35Tab';b.textContent='🗂️ Monitoring';nav.insertBefore(b,rec);
+  var p=document.createElement('section');p.className='tc-panel';p.id='tcPanel-monitor';p.setAttribute('role','tabpanel');p.hidden=true;var rp=$('tcPanel-records');rp.parentNode.insertBefore(p,rp);
+  b.onclick=function(){nav.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});dlg.querySelectorAll('.tc-panel').forEach(function(q){q.hidden=q.id!=='tcPanel-monitor'});var bd=dlg.querySelector('.tc-body');if(bd)bd.scrollTop=0;render()}}
+var css='.v35-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.v35-two{grid-template-columns:1fr}}.v35-bl{display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center;font-size:.8rem;margin:2px 0}.v35-bar{display:flex;align-items:center;gap:6px;height:12px;margin:1px 0}.v35-bar i{display:block;height:10px;border-radius:5px;min-width:2px}.v35-bar i.pre,.v35-sw.pre{background:#9db7e0}.v35-bar i.post,.v35-sw.post{background:#2e9e5b}.v35-bar span{font-size:.7rem;opacity:.8}.v35-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px}.v35-mx{border-collapse:collapse;font-size:.82rem}.v35-mx th,.v35-mx td{border:1px solid #d5deeb;padding:3px 9px;text-align:center}.v35-mx th{background:#eef3fb}.v35-mx td.up{background:#d9f3e0}.v35-mx td.dn{background:#fddcdc}.v35-mx td.eq{background:#fff2c9}.v35-card h4,#v35ResBox h4{margin:12px 0 4px}.v31-rv h4{margin:10px 0 4px}.v31-rp{line-height:2;font-size:1.05rem;background:#fafcff;border:1px solid #dbe5f3;border-radius:8px;padding:8px}.v31-rw{background:#ffd9d9;border-bottom:2px solid #d33;border-radius:4px;padding:0 2px}.v31-rw.s{background:#dff5e3;border-bottom:2px dashed #2a8f4b}.v31-rw sup{font-size:.65em;color:#a00;margin-left:1px}.v31-rv ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}.v31-rv .dim{opacity:.4}.v35-card select,.v35-card input{padding:4px 8px!important;font-size:.85rem!important;min-height:0!important;height:auto!important;border-radius:8px}.v35-t button{padding:3px 10px!important;font-size:.78rem!important;min-height:0!important;width:auto!important;border-radius:8px}.v35-actions button{padding:6px 12px!important;font-size:.85rem!important;min-height:0!important;width:auto!important}.v35-card{padding:14px}.v35-card h3{margin:0 0 8px}.v35-card h3 small{font-weight:400;opacity:.75}.v35-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.v35-row label{display:flex;flex-direction:column;font-size:.8rem;gap:2px}.v35-kpis{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v35-kpis div{flex:1 1 120px;background:#eef3fb;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}.v35-kpis b{font-size:1.25rem}.v35-kpis span{font-size:.75rem;opacity:.8}.v35-kpis .g{background:#e3f6e8}.v35-kpis .r{background:#fdeaea}.v35-wrap{overflow:auto;max-height:62vh;border:1px solid #cfd8e6;border-radius:8px}.v35-t{border-collapse:collapse;width:100%;font-size:.82rem}.v35-t th{position:sticky;top:0;background:#dfe9f8;text-align:left;padding:6px;z-index:1}.v35-t td{padding:5px 6px;border-top:1px solid #e3e8f0;vertical-align:top}.v35-g td{background:#f3f6fb;font-weight:700}.v35-c{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}.v35-Independent{background:#d9f3e0;border-color:#5cb874;color:#14532d}.v35-Instructional{background:#fff2c9;border-color:#e0b93a;color:#6b4e00}.v35-Frustration{background:#fddcdc;border-color:#e07070;color:#7f1d1d}.v35-lad{display:inline-block;margin:1px 2px;padding:0 6px;border-radius:6px;font-size:.72rem;border:1px solid transparent}.v35-none{opacity:.4}.v35-n{font-weight:700}.v35-k-ready,.v35-k-ok,.v35-k-done{color:#14803c}.v35-k-help{color:#b42318}.v35-k-todo{color:#9a6700}.v35-k-try{color:#1d4ed8}.v35-h{display:block;opacity:.8}.v35-nm{color:#b45309}.v35-legend{font-size:.75rem;margin:8px 0;opacity:.9}.v35-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.v35-hint{font-size:.8rem;opacity:.85;margin-top:6px}.up{color:#14803c}.dn{color:#b42318}';
+function hookRes(){var P=$('tcPanel-research');if(!P||P._h)return;P._h=1;new MutationObserver(function(){if(!P.hidden)renderResDash()}).observe(P,{attributes:true,attributeFilter:['hidden']});var g=$('rsGrade');if(g)g.addEventListener('change',function(){setTimeout(renderResDash,50)})}
+function boot(){var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);var td=$('teacherDialog');if(td){new MutationObserver(function(){if(td.open){ensureTab();hookRes()}}).observe(td,{attributes:true,attributeFilter:['open']});if(td.open){ensureTab();hookRes()}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,900);
+window.__v35={marksText:marksText,devData:devData,devText:devText,resData:resData,resRows:resRows,renderResDash:renderResDash,APPV:APPV,build:build,profile:profile,wordLv:wordLv,compLv:compLv,enrolledOf:enrolledOf,sourceOf:sourceOf,langOf:langOf,render:render,researchCsv:researchCsv,devPack:devPack,nrm:nrm};
 })();
 
 </script>

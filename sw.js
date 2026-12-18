@@ -1,5 +1,5 @@
 // e-BASA service worker: makes the app work offline after the first visit.
-const VERSION='e3.4';
+const VERSION='e3.5-pub';
 const CACHE='ebasa-'+VERSION;
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
